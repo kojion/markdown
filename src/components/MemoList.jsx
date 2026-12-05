@@ -94,8 +94,7 @@ export function MemoList({ memos, selectedId, onSelect, onCreate, onReorder, onU
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-center justify-between px-3 py-2">
-        <span className="text-sm font-semibold">ノート</span>
+      <div className="flex items-center justify-end px-3 py-2">
         <Button variant="secondary" size="sm" onClick={onCreate}>
           <Plus className="h-4 w-4 mr-1" />
           登録
