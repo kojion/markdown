@@ -3,6 +3,11 @@ import { toast } from 'sonner'
 import { extractTitle } from '@/lib/memo'
 import * as db from '@/lib/db'
 import { buildExportFile, saveFile } from '@/lib/backup'
+import { deleteUnusedImages, saveImages } from '@/lib/images'
+
+function cleanUpImages() {
+  deleteUnusedImages().catch(() => {})
+}
 
 export function useMemos() {
   const [memos, setMemos] = useState([])
@@ -19,6 +24,7 @@ export function useMemos() {
   }, [])
 
   useEffect(() => { fetchMemos() }, [fetchMemos])
+  useEffect(() => { cleanUpImages() }, [])
 
   const selectMemo = useCallback(async (id) => {
     try {
@@ -79,6 +85,7 @@ export function useMemos() {
   const deleteMemo = useCallback(async (id) => {
     try {
       await db.deleteMemo(id)
+      cleanUpImages()
 
       const newMemos = await db.listMemos()
       setMemos(newMemos)
@@ -136,22 +143,22 @@ export function useMemos() {
 
   const exportMemos = useCallback(async () => {
     try {
-      const all = await db.exportMemos()
-      if (all.length === 0) {
+      const backup = await db.exportMemos()
+      if (backup.memos.length === 0) {
         toast.error('エクスポートするメモがありません')
         return
       }
-      const saved = await saveFile(buildExportFile(all))
-      if (saved) toast.success(`${all.length}件をエクスポートしました`)
+      const saved = await saveFile(await buildExportFile(backup))
+      if (saved) toast.success(`${backup.memos.length}件をエクスポートしました`)
     } catch {
       toast.error('エクスポートに失敗しました')
     }
   }, [])
 
   // Returns true when the import succeeded.
-  const importMemos = useCallback(async (imported, mode) => {
+  const importMemos = useCallback(async ({ memos: imported, images }, mode) => {
     try {
-      const { added, skipped } = await db.importMemos(imported, mode)
+      const { added, skipped } = await db.importMemos(imported, images, mode)
       await fetchMemos()
       if (mode === 'replace') {
         // Clear the selection only after the list holds the new memos, so the auto-select
@@ -171,10 +178,23 @@ export function useMemos() {
     }
   }, [fetchMemos])
 
+  // Stores the files and resolves with the Markdown for each stored one; refused files are
+  // reported with a toast.
+  const addImages = useCallback(async (files) => {
+    try {
+      const { markdown, errors } = await saveImages(files)
+      errors.forEach(message => toast.error(message))
+      return markdown
+    } catch {
+      toast.error('画像の保存に失敗しました')
+      return []
+    }
+  }, [])
+
   return {
     memos, selectedId, editorContent, isSaving,
     selectMemo, createMemo, deleteMemo, saveMemo, updateContent,
     reorderMemos, updateCategory, moveMemoToCategory,
-    exportMemos, importMemos,
+    exportMemos, importMemos, addImages,
   }
 }

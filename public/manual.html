@@ -186,6 +186,7 @@
       <li><a href="#title">タイトルのしくみ</a></li>
       <li><a href="#edit">メモを見る・直す・消す</a></li>
       <li><a href="#markdown">Markdown の書き方早見表</a></li>
+      <li><a href="#image">画像を入れる</a></li>
       <li><a href="#category">カテゴリで分ける</a></li>
       <li><a href="#reorder">並べ替え・カテゴリの移動</a></li>
       <li><a href="#backup">バックアップ (エクスポート / インポート)</a></li>
@@ -294,10 +295,13 @@
         <!-- phone 3: edit -->
         <rect class="box" x="540" y="16" width="150" height="290" rx="18"/>
         <text x="552" y="57" class="t-b" style="font-size:11px">編集</text>
-        <rect class="btn" x="580" y="42" width="54" height="20" rx="5"/>
-        <text x="607" y="56" class="t-mid" style="font-size:10px">キャンセル</text>
-        <rect class="btn" x="640" y="42" width="38" height="20" rx="5"/>
-        <text x="659" y="56" class="t-mid" style="font-size:10px">更新</text>
+        <rect class="btn" x="578" y="42" width="22" height="20" rx="5"/>
+        <rect x="583" y="46" width="12" height="11" rx="1.5" fill="none" stroke="#333" stroke-width="1.2"/>
+        <path d="M584 55 l3.5-4 2.5 2.5 1.5-1.5 2.5 3" fill="none" stroke="#333" stroke-width="1.1"/>
+        <rect class="btn" x="604" y="42" width="50" height="20" rx="5"/>
+        <text x="629" y="56" class="t-mid" style="font-size:10px">キャンセル</text>
+        <rect class="btn" x="658" y="42" width="28" height="20" rx="5"/>
+        <text x="672" y="56" class="t-mid" style="font-size:10px">更新</text>
         <line class="rule" x1="540" y1="72" x2="690" y2="72"/>
         <text x="552" y="98" class="mono" style="font-size:11px"># 買い物リスト</text>
         <text x="552" y="118" class="mono" style="font-size:11px">- 牛乳</text>
@@ -334,6 +338,8 @@
         <rect class="box" x="10" y="10" width="700" height="240" rx="10"/>
         <!-- editor -->
         <text x="24" y="38" class="t-b" style="font-size:13px">編集</text>
+        <rect class="btn" x="100" y="22" width="118" height="24" rx="6"/>
+        <text x="159" y="38" class="t-mid">🖼 画像アップロード</text>
         <rect class="btn" x="224" y="22" width="70" height="24" rx="6"/>
         <text x="259" y="38" class="t-mid">キャンセル</text>
         <rect class="btn" x="300" y="22" width="48" height="24" rx="6"/>
@@ -366,6 +372,7 @@
       <li><span class="num">3</span>まん中の境目をドラッグすると、左右の幅を変えられます。</li>
       <li><span class="num">4</span><b>「登録」</b> で保存します。やめるときは <b>「キャンセル」</b> (書いた内容は保存されません)。</li>
     </ul>
+    <p><b>「画像アップロード」</b> で本文に画像を入れられます (<a href="#image">6 章</a>)。</p>
     <p>スマートフォンでは入力欄だけが表示されます。仕上がりは登録後の詳細画面で確認できます。</p>
     <div class="note warn">
       <strong>自動保存はありません</strong>
@@ -500,6 +507,11 @@
           <td class="result"><a href="https://example.com" onclick="return false">検索</a></td>
         </tr>
         <tr>
+          <td class="what">画像</td>
+          <td><code>![説明|50%](images/….png)</code></td>
+          <td class="result">画像が表示されます。<code>|</code> の後ろで大きさを指定します (<a href="#image">6 章</a>)</td>
+        </tr>
+        <tr>
           <td class="what">引用</td>
           <td><code>&gt; 引用した文</code></td>
           <td class="result"><blockquote>引用した文</blockquote></td>
@@ -535,7 +547,120 @@
 
   <!-- 6 -->
   <section>
-    <h2 id="category"><span class="chap">6</span>カテゴリで分ける</h2>
+    <h2 id="image"><span class="chap">6</span>画像を入れる</h2>
+    <p>メモの本文には PNG・JPEG・GIF の画像を入れられます。編集画面で、ボタンから選ぶか、コピーした画像を貼り付けます。</p>
+    <figure>
+      <div class="fig-scroll">
+      <svg class="wide" viewBox="0 0 720 260" role="img" aria-label="画像を入れた編集画面">
+        <rect class="box" x="10" y="10" width="700" height="240" rx="10"/>
+        <!-- editor -->
+        <text x="24" y="38" class="t-b" style="font-size:13px">編集</text>
+        <rect class="hl" x="100" y="22" width="118" height="24" rx="6"/>
+        <text x="159" y="38" class="t-mid">🖼 画像アップロード</text>
+        <rect class="btn" x="224" y="22" width="70" height="24" rx="6"/>
+        <text x="259" y="38" class="t-mid">キャンセル</text>
+        <rect class="btn" x="300" y="22" width="48" height="24" rx="6"/>
+        <text x="324" y="38" class="t-mid">更新</text>
+        <line class="rule" x1="10" y1="58" x2="360" y2="58"/>
+        <text x="24" y="88" class="mono" style="font-size:13px"># 旅行の記録</text>
+        <text x="24" y="112" class="mono" style="font-size:13px">海がきれいでした。</text>
+        <rect class="hl" x="20" y="122" width="300" height="22" rx="4"/>
+        <text x="24" y="138" class="mono" style="font-size:12px">![](images/3f2a….jpg)</text>
+        <text x="24" y="162" class="mono" style="font-size:13px">また行きたい。</text>
+        <!-- handle -->
+        <line class="rule" x1="360" y1="10" x2="360" y2="250"/>
+        <!-- preview -->
+        <text x="384" y="64" class="t-b" style="font-size:22px">旅行の記録</text>
+        <text x="384" y="94" style="font-size:14px">海がきれいでした。</text>
+        <rect x="384" y="106" width="180" height="104" rx="4" fill="#dbeafe" stroke="#93c5fd"/>
+        <circle cx="530" cy="130" r="10" fill="#fde68a"/>
+        <path d="M384 210 l50-50 30 28 26-20 74 42 z" fill="#60a5fa"/>
+        <text x="384" y="234" style="font-size:14px">また行きたい。</text>
+
+        <g class="co" transform="translate(88,34)"><circle r="11"/><text>1</text></g>
+        <g class="co" transform="translate(334,133)"><circle r="11"/><text>2</text></g>
+        <g class="co" transform="translate(590,158)"><circle r="11"/><text>3</text></g>
+      </svg>
+      </div>
+      <figcaption>図 6-1 画像を入れた編集画面 (パソコン)</figcaption>
+    </figure>
+    <ul class="points">
+      <li><span class="num">1</span><b>「画像アップロード」</b> ボタン … 「キャンセル」の左にあります。押すとファイルを選ぶ画面 (スマートフォンでは写真の選択) が開きます。まとめて何枚でも選べます。スマートフォンでは絵のアイコンだけが表示されます。</li>
+      <li><span class="num">2</span>本文の <b>カーソルの位置</b> に、<code>![](images/….png)</code> の形の行が 1 枚につき 1 行入ります。まだ入力欄を触っていないときは末尾に入ります。</li>
+      <li><span class="num">3</span>右側のプレビューに画像が表示されます。</li>
+    </ul>
+
+    <h3>貼り付けで入れる</h3>
+    <p>スクリーンショットや、ほかのアプリでコピーした画像は、入力欄で貼り付け (<kbd>Ctrl</kbd> + <kbd>V</kbd>、Mac では <kbd>⌘</kbd> + <kbd>V</kbd>、スマートフォンでは長押しして「ペースト」) するだけで、同じようにカーソルの位置に入ります。文字を貼り付けたときは、これまでどおり文字が入ります。</p>
+
+    <h3>入れられる画像</h3>
+    <ul>
+      <li>形式は <b>PNG・JPEG・GIF</b> です (GIF アニメも動きます)。それ以外の形式はエラーになり、入りません。</li>
+      <li>大きさは <b>1 枚 10MB まで</b> です。画像は縮小せず、元の画質のまま保存されます。</li>
+    </ul>
+
+    <h3 id="image-size">大きさを変える</h3>
+    <p>画像は、そのままでは元の大きさで表示され、表示欄より大きい画像は幅いっぱいに縮めて表示されます。大きさを変えるには、<code>[ ]</code> の中の最後に <code>|</code> (縦線) と大きさを書きます。</p>
+    <ul>
+      <li><code>![|50%](images/….png)</code> … 元の画像の半分の大きさで表示します。% は <b>元の画像の大きさに対する割合</b> です (400% まで)。<code>|100%</code> は指定しないときと同じです。</li>
+      <li><code>![|300](images/….png)</code> … % を付けないと、幅 300 ピクセルで表示します。</li>
+      <li><code>![海の写真|50%](images/….png)</code> … 説明と大きさをいっしょに書けます。</li>
+    </ul>
+    <p>どの場合も、表示欄より大きくなるときは表示欄の幅に縮めて表示されます。編集画面のプレビューは表示欄が狭いため、大きな画像はプレビューでだけ小さく見えることがあります。</p>
+    <p>パソコンの編集画面では、右側のプレビューの <b>画像をクリック</b> すると大きさのボタンが出ます。押すと左の本文の <code>|50%</code> などが自動で書き換わります。「100%」を押すと大きさの指定を外し、元の大きさに戻ります。ボタンの外をクリックするか <kbd>Esc</kbd> で閉じます。最後に「更新」を押して保存してください。</p>
+    <figure>
+      <div class="fig-scroll">
+      <svg class="wide" viewBox="0 0 640 200" role="img" aria-label="プレビューで画像の大きさを変える">
+        <rect class="box" x="10" y="10" width="300" height="180" rx="8"/>
+        <text x="24" y="36" class="mono" style="font-size:12px">海がきれいでした。</text>
+        <rect class="hl" x="20" y="48" width="200" height="22" rx="4"/>
+        <text x="24" y="64" class="mono" style="font-size:12px">![|50%](images/3f2a….jpg)</text>
+        <text x="24" y="92" class="mono" style="font-size:12px">また行きたい。</text>
+        <line class="rule" x1="320" y1="10" x2="320" y2="190"/>
+
+        <rect class="box" x="330" y="10" width="300" height="180" rx="8"/>
+        <text x="344" y="36" style="font-size:13px">海がきれいでした。</text>
+        <rect x="344" y="52" width="140" height="100" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+        <circle cx="462" cy="74" r="9" fill="#fde68a"/>
+        <path d="M344 152 l38-38 24 22 20-15 58 31 z" fill="#60a5fa"/>
+        <rect x="348" y="56" width="274" height="26" rx="5" fill="#fff" stroke="#ccc" style="filter:drop-shadow(0 2px 4px rgba(0,0,0,.15))"/>
+        <text x="370" y="73" class="t-mid" style="font-size:10px">20%</text>
+        <text x="408" y="73" class="t-mid" style="font-size:10px">25%</text>
+        <text x="446" y="73" class="t-mid" style="font-size:10px">30%</text>
+        <text x="484" y="73" class="t-mid" style="font-size:10px">40%</text>
+        <rect x="504" y="60" width="36" height="18" rx="3" fill="#171717"/>
+        <text x="522" y="73" class="t-mid t-w" style="font-size:10px">50%</text>
+        <text x="560" y="73" class="t-mid" style="font-size:10px">75%</text>
+        <text x="598" y="73" class="t-mid" style="font-size:10px">100%</text>
+        <text x="344" y="176" style="font-size:13px">また行きたい。</text>
+
+        <path class="arrow" d="M522 50 C 480 14, 260 24, 222 56"/>
+        <g class="co" transform="translate(500,120)"><circle r="11"/><text>1</text></g>
+        <g class="co" transform="translate(300,30)"><circle r="11"/><text>2</text></g>
+      </svg>
+      </div>
+      <figcaption>図 6-2 プレビューの画像をクリックして大きさを選ぶ (パソコン)</figcaption>
+    </figure>
+    <ul class="points">
+      <li><span class="num">1</span>プレビューの画像をクリックすると、大きさのボタンが出ます。今の大きさのボタンが黒く表示されます。</li>
+      <li><span class="num">2</span>ボタンを押すと、左の本文のその画像の行だけが書き換わります。</li>
+    </ul>
+    <p>スマートフォンの編集画面にはプレビューがないので、<code>|50%</code> などを手で書いてください。</p>
+    <div class="note">
+      <strong>表の中に画像を置くとき</strong>
+      表の中では <code>|</code> が列の区切りになるため、大きさは <code>![\|50%](images/….png)</code> のように <code>\|</code> と書きます。</div>
+
+    <h3>画像を外す・説明をつける</h3>
+    <p>画像を外すときは、本文の <code>![](images/….png)</code> の行を消して「更新」を押します。<code>[ ]</code> の中に <code>![海の写真](images/….png)</code> のように説明を書いておくこともできます。</p>
+    <div class="note">
+      <strong>画像の保存について</strong>
+      画像はメモと同じく、この端末のブラウザの中に保存されます (<a href="#storage">10 章</a>)。どのメモからも使われなくなった画像は、1 日ほどたってから自動で片付けられます。「キャンセル」した編集で入れた画像も同じです。別の端末へ移すときは、<a href="#backup">エクスポート</a> したファイルに画像も含まれます。</div>
+    <a class="to-top" href="#top">▲ 目次へ戻る</a>
+  </section>
+
+  <!-- 7 -->
+  <section>
+    <h2 id="category"><span class="chap">7</span>カテゴリで分ける</h2>
     <p>メモは「カテゴリ」でグループ分けできます。新しく作ったメモは <b>「一般」</b> カテゴリに入ります。(パソコンでの操作です)</p>
     <figure>
       <div class="fig-scroll">
@@ -571,7 +696,7 @@
         <text x="368" y="156">今あるカテゴリはクリックで選ぶ</text>
       </svg>
       </div>
-      <figcaption>図 6-1 カテゴリの変更</figcaption>
+      <figcaption>図 7-1 カテゴリの変更</figcaption>
     </figure>
     <ol class="steps">
       <li>一覧のメモにマウスを乗せると、右端に <b>「…」</b> が出るので押します。<span class="num">1</span></li>
@@ -582,9 +707,9 @@
     <a class="to-top" href="#top">▲ 目次へ戻る</a>
   </section>
 
-  <!-- 7 -->
+  <!-- 8 -->
   <section>
-    <h2 id="reorder"><span class="chap">7</span>並べ替え・カテゴリの移動</h2>
+    <h2 id="reorder"><span class="chap">8</span>並べ替え・カテゴリの移動</h2>
     <p>メモの左端にある <b>⋮⋮ (つまみ)</b> をドラッグすると、順番を入れ替えたり、別のカテゴリへ移したりできます。(パソコンでの操作です)</p>
     <figure>
       <div class="fig-scroll">
@@ -613,15 +738,15 @@
         <text x="390" y="155" class="t-s" style="font-size:11px">そのカテゴリの最後に移動します</text>
       </svg>
       </div>
-      <figcaption>図 7-1 ドラッグで並べ替え・カテゴリ移動</figcaption>
+      <figcaption>図 8-1 ドラッグで並べ替え・カテゴリ移動</figcaption>
     </figure>
     <p>別のカテゴリのメモの上で離した場合は、そのカテゴリのその位置に入ります。並び順は自動で保存されます。</p>
     <a class="to-top" href="#top">▲ 目次へ戻る</a>
   </section>
 
-  <!-- 8 -->
+  <!-- 9 -->
   <section>
-    <h2 id="backup"><span class="chap">8</span>バックアップ (エクスポート / インポート)</h2>
+    <h2 id="backup"><span class="chap">9</span>バックアップ (エクスポート / インポート)</h2>
     <p>左上の <b>歯車ボタン</b> を押すとメニューが開きます。</p>
     <figure>
       <svg class="small" viewBox="0 0 300 160" role="img" aria-label="歯車メニュー">
@@ -639,14 +764,14 @@
         <text x="214" y="101" class="t-s">読み込む</text>
         <text x="214" y="136" class="t-s">この説明書</text>
       </svg>
-      <figcaption>図 8-1 歯車メニュー (メニューの外をクリックするか Esc で閉じます)</figcaption>
+      <figcaption>図 9-1 歯車メニュー (メニューの外をクリックするか Esc で閉じます)</figcaption>
     </figure>
 
     <h3>エクスポート (書き出し)</h3>
-    <p>すべてのメモを 1 つの JSON ファイル (<code>markdown-memo-日付.json</code>) に保存します。パソコンではダウンロードフォルダに保存されます。スマートフォンでは共有メニューが開くので、「ファイルに保存」や AirDrop などで保存先を選んでください。</p>
+    <p>すべてのメモと画像を 1 つの ZIP ファイル (<code>markdown-memo-日付.zip</code>) に保存します。ZIP の中には、メモをまとめた <code>memos.json</code> と、画像を入れた <code>images</code> フォルダがあります。パソコンではダウンロードフォルダに保存されます。スマートフォンでは共有メニューが開くので、「ファイルに保存」や AirDrop などで保存先を選んでください。</p>
 
     <h3>インポート (読み込み)</h3>
-    <p>エクスポートしたファイルを選ぶと、一覧の上に確認欄が出ます。読み込み方を 2 種類から選べます。</p>
+    <p>エクスポートしたファイルを選ぶと、一覧の上に確認欄が出ます。読み込み方を 2 種類から選べます。画像もいっしょに戻ります。以前のバージョンで書き出した JSON ファイル (<code>markdown-memo-日付.json</code>) も、そのまま読み込めます。</p>
     <figure>
       <div class="fig-scroll">
       <svg class="wide" viewBox="0 0 720 280" role="img" aria-label="インポートの流れ">
@@ -655,7 +780,7 @@
         <path class="arrow" d="M310 46 V70"/>
 
         <rect class="box" x="170" y="74" width="280" height="68" rx="8"/>
-        <text x="184" y="96">3件のメモを読み込みます</text>
+        <text x="184" y="96">3件のメモ (画像 2枚) を読み込みます</text>
         <rect class="btn" x="184" y="108" width="46" height="24" rx="5"/>
         <text x="207" y="124" class="t-mid">追加</text>
         <rect class="btn" x="236" y="108" width="68" height="24" rx="5"/>
@@ -673,10 +798,10 @@
         <rect class="box" x="400" y="186" width="300" height="82" rx="8" style="stroke:#e7000b"/>
         <text x="414" y="210" class="t-b t-red">置き換え: 全部入れ替える</text>
         <text x="414" y="232" class="t-s" style="font-size:11px">「今ある○件を削除して置き換えますか？」</text>
-        <text x="414" y="252" class="t-s" style="font-size:11px">と確認され、「はい」で今のメモがすべて消えます。</text>
+        <text x="414" y="252" class="t-s" style="font-size:11px">と確認され、「はい」で今のメモと画像がすべて消えます。</text>
       </svg>
       </div>
-      <figcaption>図 8-2 インポートの流れ</figcaption>
+      <figcaption>図 9-2 インポートの流れ</figcaption>
     </figure>
     <div class="note">
       <strong>端末を移るときは</strong>
@@ -684,9 +809,9 @@
     <a class="to-top" href="#top">▲ 目次へ戻る</a>
   </section>
 
-  <!-- 9 -->
+  <!-- 10 -->
   <section>
-    <h2 id="storage"><span class="chap">9</span>データの保存場所と注意</h2>
+    <h2 id="storage"><span class="chap">10</span>データの保存場所と注意</h2>
     <figure>
       <div class="fig-scroll">
       <svg class="wide" viewBox="0 0 720 220" role="img" aria-label="データの保存場所">
@@ -697,7 +822,7 @@
         <!-- database cylinder -->
         <path d="M135 104 v52 a50 12 0 0 0 100 0 v-52" fill="#fff" stroke="#2563eb"/>
         <ellipse cx="185" cy="104" rx="50" ry="12" fill="#fff" stroke="#2563eb"/>
-        <text x="185" y="140" class="t-mid t-b">メモ</text>
+        <text x="185" y="140" class="t-mid t-b">メモ・画像</text>
 
         <path class="arrow gray dash" d="M356 70 H494"/>
         <text x="425" y="48" class="t-mid t-red" style="font-size:11px">送信されません</text>
@@ -708,20 +833,21 @@
         <path class="arrow" d="M356 156 H494"/>
         <text x="425" y="146" class="t-mid" style="font-size:11px">エクスポート</text>
         <rect class="box" x="500" y="128" width="190" height="56" rx="6"/>
-        <text x="595" y="152" class="t-mid t-b">JSON ファイル</text>
+        <text x="595" y="152" class="t-mid t-b">ZIP ファイル</text>
         <text x="595" y="170" class="t-mid t-s">バックアップ</text>
       </svg>
       </div>
-      <figcaption>図 9-1 メモはこの端末のブラウザの中だけに保存されます</figcaption>
+      <figcaption>図 10-1 メモはこの端末のブラウザの中だけに保存されます</figcaption>
     </figure>
     <ul>
-      <li>メモはお使いのブラウザの中 (IndexedDB という保存領域) にだけ保存され、サーバーには送られません。</li>
+      <li>メモと画像はお使いのブラウザの中 (IndexedDB という保存領域) にだけ保存され、サーバーには送られません。</li>
+      <li>ブラウザが使える保存容量には上限があります。画像をたくさん入れると上限に近づくので、大きな画像を多く入れるときは注意してください。</li>
       <li>そのため、<b>別の端末や別のブラウザとは共有されません</b>。移したいときは <a href="#backup">エクスポート / インポート</a> を使います。</li>
       <li>一度開けば <b>オフラインでも使えます</b>。ブラウザのメニューから「ホーム画面に追加」(または「インストール」) すると、アプリのように起動できます。</li>
     </ul>
     <div class="note warn">
       <strong>メモが消えてしまう場合があります</strong>
-      ブラウザの「閲覧データの削除」や「サイトデータの削除」を行うと、メモも消えます。プライベートブラウズ (シークレットモード) では、ウインドウを閉じると消えます。大切なメモは定期的にエクスポートしておきましょう。</div>
+      ブラウザの「閲覧データの削除」や「サイトデータの削除」を行うと、メモも画像も消えます。プライベートブラウズ (シークレットモード) では、ウインドウを閉じると消えます。大切なメモは定期的にエクスポートしておきましょう。</div>
     <a class="to-top" href="#top">▲ 目次へ戻る</a>
   </section>
 

@@ -26,7 +26,7 @@ function CategoryHeader({ category, count }) {
 
 // Shown after a backup file is chosen: asks whether to add its memos or replace every memo,
 // with a second confirmation before replacing.
-function ImportConfirmBar({ importCount, existingCount, isImporting, onImport, onCancel }) {
+function ImportConfirmBar({ importCount, imageCount, existingCount, isImporting, onImport, onCancel }) {
   const [confirmingReplace, setConfirmingReplace] = useState(false)
 
   return (
@@ -45,7 +45,9 @@ function ImportConfirmBar({ importCount, existingCount, isImporting, onImport, o
         </>
       ) : (
         <>
-          <p className="mb-2">{importCount}件のメモを読み込みます</p>
+          <p className="mb-2">
+            {importCount}件のメモ{imageCount > 0 && ` (画像 ${imageCount}枚)`}を読み込みます
+          </p>
           <div className="flex flex-wrap gap-1">
             <Button variant="secondary" size="sm" disabled={isImporting} onClick={() => onImport('merge')}>
               追加
@@ -96,7 +98,7 @@ export function MemoList({ memos, selectedId, onSelect, onCreate, onReorder, onU
     if (!file) return
     try {
       const imported = await parseImportFile(file)
-      setPendingImport(prev => ({ id: (prev?.id ?? 0) + 1, memos: imported }))
+      setPendingImport(prev => ({ id: (prev?.id ?? 0) + 1, backup: imported }))
     } catch (err) {
       setPendingImport(null)
       toast.error(err.message)
@@ -106,7 +108,7 @@ export function MemoList({ memos, selectedId, onSelect, onCreate, onReorder, onU
   const handleImport = async (mode) => {
     setIsImporting(true)
     try {
-      if (await onImport(pendingImport.memos, mode)) setPendingImport(null)
+      if (await onImport(pendingImport.backup, mode)) setPendingImport(null)
     } finally {
       setIsImporting(false)
     }
@@ -239,7 +241,7 @@ export function MemoList({ memos, selectedId, onSelect, onCreate, onReorder, onU
         <input
           ref={fileInputRef}
           type="file"
-          accept=".json,application/json"
+          accept=".zip,.json,application/zip,application/json"
           className="hidden"
           onChange={handleFileChange}
         />
@@ -252,7 +254,8 @@ export function MemoList({ memos, selectedId, onSelect, onCreate, onReorder, onU
       {pendingImport && (
         <ImportConfirmBar
           key={pendingImport.id}
-          importCount={pendingImport.memos.length}
+          importCount={pendingImport.backup.memos.length}
+          imageCount={pendingImport.backup.images.length}
           existingCount={memos.length}
           isImporting={isImporting}
           onImport={handleImport}

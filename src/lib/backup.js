@@ -1,24 +1,41 @@
+import { zipSync, unzipSync, strToU8, strFromU8 } from 'fflate'
+import { imagePath, typeOfPath } from '@/lib/images'
+
 const APP_ID = 'markdown-memo'
-const FORMAT_VERSION = 1
+const FORMAT_VERSION = 2
 const DEFAULT_CATEGORY = '一般'
+const MANIFEST = 'memos.json'
+const IMAGE_ID = /^[0-9a-f-]{36}$/i
 
 function localDate(date) {
   const pad = n => String(n).padStart(2, '0')
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 }
 
-export function buildExportFile(memos) {
+// Builds a ZIP holding memos.json and every image under images/, the path memos use for it.
+export async function buildExportFile({ memos, images }) {
   const now = new Date()
+  const entries = await Promise.all(images.map(async image => ({
+    id: image.id,
+    path: imagePath(image.id, image.type),
+    type: image.type,
+    created_at: image.created_at,
+    bytes: new Uint8Array(await image.blob.arrayBuffer()),
+  })))
   const data = {
     app: APP_ID,
     format_version: FORMAT_VERSION,
     exported_at: now.toISOString(),
     memos,
+    images: entries.map(({ bytes, ...meta }) => meta),
   }
+  const files = { [MANIFEST]: strToU8(JSON.stringify(data, null, 2)) }
+  // Images are already compressed, so they are stored as they are.
+  entries.forEach(e => { files[e.path] = [e.bytes, { level: 0 }] })
   return new File(
-    [JSON.stringify(data, null, 2)],
-    `${APP_ID}-${localDate(now)}.json`,
-    { type: 'application/json' },
+    [zipSync(files)],
+    `${APP_ID}-${localDate(now)}.zip`,
+    { type: 'application/zip' },
   )
 }
 
@@ -52,15 +69,58 @@ function isValidDate(value) {
   return typeof value === 'string' && !Number.isNaN(Date.parse(value))
 }
 
-// Reads a backup file and returns its memos in their saved order, with missing fields filled in.
-// Throws an Error whose message can be shown to the user.
-export async function parseImportFile(file) {
-  let data
-  try {
-    data = JSON.parse(await file.text())
-  } catch {
-    throw new Error('JSON ファイルとして読み込めませんでした')
+async function isZip(file) {
+  const head = new Uint8Array(await file.slice(0, 2).arrayBuffer())
+  return head[0] === 0x50 && head[1] === 0x4b // "PK"
+}
+
+// Reads the manifest and image files of a ZIP backup, or the whole of an older JSON backup.
+async function readBackup(file) {
+  if (!(await isZip(file))) {
+    try {
+      return { data: JSON.parse(await file.text()), files: {} }
+    } catch {
+      throw new Error('ZIP または JSON ファイルとして読み込めませんでした')
+    }
   }
+  let files
+  try {
+    files = unzipSync(new Uint8Array(await file.arrayBuffer()))
+  } catch {
+    throw new Error('ZIP ファイルを展開できませんでした')
+  }
+  if (!files[MANIFEST]) {
+    throw new Error('このアプリのファイルではありません')
+  }
+  try {
+    return { data: JSON.parse(strFromU8(files[MANIFEST])), files }
+  } catch {
+    throw new Error('ファイルの形式が正しくありません')
+  }
+}
+
+// Returns the images listed in the manifest whose files are present; others are skipped.
+function readImages(data, files) {
+  if (!Array.isArray(data.images)) return []
+  const now = new Date().toISOString()
+  return data.images.flatMap(meta => {
+    if (typeof meta?.id !== 'string' || !IMAGE_ID.test(meta.id) || typeof meta.path !== 'string') return []
+    const bytes = files[meta.path]
+    const type = typeOfPath(meta.path)
+    if (!bytes || !type) return []
+    return [{
+      id: meta.id.toLowerCase(),
+      type,
+      blob: new Blob([bytes], { type }),
+      created_at: isValidDate(meta.created_at) ? meta.created_at : now,
+    }]
+  })
+}
+
+// Reads a backup file and returns its memos in their saved order, with missing fields filled
+// in, and its images. Throws an Error whose message can be shown to the user.
+export async function parseImportFile(file) {
+  const { data, files } = await readBackup(file)
 
   if (data?.app !== APP_ID) {
     throw new Error('このアプリのファイルではありません')
@@ -76,7 +136,7 @@ export async function parseImportFile(file) {
   }
 
   const now = new Date().toISOString()
-  return data.memos
+  const memos = data.memos
     .map((m, index) => ({ m, index }))
     .sort((a, b) => {
       const ao = Number.isFinite(a.m.sort_order) ? a.m.sort_order : a.index
@@ -94,4 +154,5 @@ export async function parseImportFile(file) {
         updated_at: isValidDate(m.updated_at) ? m.updated_at : createdAt,
       }
     })
+  return { memos, images: readImages(data, files) }
 }

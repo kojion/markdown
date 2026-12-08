@@ -33,10 +33,11 @@ function App() {
     moveMemoToCategory,
     exportMemos,
     importMemos,
+    addImages,
   } = useMemos()
 
-  const handleImport = async (memos, mode) => {
-    const ok = await importMemos(memos, mode)
+  const handleImport = async (backup, mode) => {
+    const ok = await importMemos(backup, mode)
     if (ok && mode === 'replace') {
       // The memo being edited or shown may have been deleted.
       setIsEditing(false)
@@ -106,6 +107,7 @@ function App() {
             onChange={updateContent}
             onSave={handleSave}
             onCancel={handleCancel}
+            onAddImages={addImages}
           />
         </div>
       )
@@ -166,11 +168,13 @@ function App() {
                 onChange={updateContent}
                 onSave={handleSave}
                 onCancel={handleCancel}
+                onAddImages={addImages}
+            onAddImages={addImages}
               />
             </ResizablePanel>
             <ResizableHandle />
             <ResizablePanel defaultSize={50}>
-              <Preview content={editorContent} />
+              <Preview content={editorContent} onChangeContent={updateContent} />
             </ResizablePanel>
           </ResizablePanelGroup>
         ) : (
