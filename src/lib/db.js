@@ -125,3 +125,57 @@ export async function reorderMemos(ids) {
     }
   })
 }
+
+// Returns every memo in display order, without ids, for writing to a backup file.
+export async function exportMemos() {
+  const all = await withStore('readonly', store => promisify(store.getAll()))
+  all.sort((a, b) => (a.sort_order - b.sort_order) || (a.id - b.id))
+  return all.map(m => ({
+    content: m.content,
+    category: m.category || DEFAULT_CATEGORY,
+    sort_order: m.sort_order,
+    created_at: m.created_at,
+    updated_at: m.updated_at,
+  }))
+}
+
+// Adds memos from a backup in one transaction, so a failure leaves the store unchanged.
+// mode 'merge' keeps existing memos, skips duplicates (same content and created_at)
+// and appends the rest after them; mode 'replace' deletes every existing memo first.
+export async function importMemos(memos, mode) {
+  return withStore('readwrite', async store => {
+    let nextOrder = 0
+    const seen = new Set()
+    const keyOf = m => `${m.created_at}\u0000${m.content}`
+
+    if (mode === 'replace') {
+      await promisify(store.clear())
+    } else {
+      const existing = await promisify(store.getAll())
+      existing.forEach(m => seen.add(keyOf(m)))
+      if (existing.length > 0) {
+        nextOrder = Math.max(...existing.map(m => m.sort_order)) + 1
+      }
+    }
+
+    let added = 0
+    let skipped = 0
+    for (const m of memos) {
+      const key = keyOf(m)
+      if (mode !== 'replace' && seen.has(key)) {
+        skipped++
+        continue
+      }
+      seen.add(key)
+      await promisify(store.add({
+        content: m.content,
+        sort_order: nextOrder++,
+        category: m.category || DEFAULT_CATEGORY,
+        created_at: m.created_at,
+        updated_at: m.updated_at,
+      }))
+      added++
+    }
+    return { added, skipped }
+  })
+}

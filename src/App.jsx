@@ -31,7 +31,20 @@ function App() {
     reorderMemos,
     updateCategory,
     moveMemoToCategory,
+    exportMemos,
+    importMemos,
   } = useMemos()
+
+  const handleImport = async (memos, mode) => {
+    const ok = await importMemos(memos, mode)
+    if (ok && mode === 'replace') {
+      // The memo being edited or shown may have been deleted.
+      setIsEditing(false)
+      setIsCreating(false)
+      if (isMobile) setMobileView('list')
+    }
+    return ok
+  }
 
   const handleSelectMemo = (id) => {
     selectMemo(id)
@@ -120,6 +133,8 @@ function App() {
           onReorder={reorderMemos}
           onUpdateCategory={updateCategory}
           onMoveMemoToCategory={moveMemoToCategory}
+          onExport={exportMemos}
+          onImport={handleImport}
         />
       </div>
     )
@@ -136,6 +151,8 @@ function App() {
           onReorder={reorderMemos}
           onUpdateCategory={updateCategory}
           onMoveMemoToCategory={moveMemoToCategory}
+          onExport={exportMemos}
+          onImport={handleImport}
         />
       </div>
       <div className="flex-1 h-full overflow-hidden">

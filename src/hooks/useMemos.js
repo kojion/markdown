@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { toast } from 'sonner'
 import { extractTitle } from '@/lib/memo'
 import * as db from '@/lib/db'
+import { buildExportFile, saveFile } from '@/lib/backup'
 
 export function useMemos() {
   const [memos, setMemos] = useState([])
@@ -133,9 +134,47 @@ export function useMemos() {
     }
   }, [fetchMemos])
 
+  const exportMemos = useCallback(async () => {
+    try {
+      const all = await db.exportMemos()
+      if (all.length === 0) {
+        toast.error('エクスポートするメモがありません')
+        return
+      }
+      const saved = await saveFile(buildExportFile(all))
+      if (saved) toast.success(`${all.length}件をエクスポートしました`)
+    } catch {
+      toast.error('エクスポートに失敗しました')
+    }
+  }, [])
+
+  // Returns true when the import succeeded.
+  const importMemos = useCallback(async (imported, mode) => {
+    try {
+      const { added, skipped } = await db.importMemos(imported, mode)
+      await fetchMemos()
+      if (mode === 'replace') {
+        // Clear the selection only after the list holds the new memos, so the auto-select
+        // effect picks one of them rather than a deleted memo.
+        setSelectedId(null)
+        setEditorContent('')
+        toast.success(`${added}件で置き換えました`)
+      } else if (skipped > 0) {
+        toast.success(`${added}件を追加しました(${skipped}件は重複のためスキップ)`)
+      } else {
+        toast.success(`${added}件を追加しました`)
+      }
+      return true
+    } catch {
+      toast.error('インポートに失敗しました')
+      return false
+    }
+  }, [fetchMemos])
+
   return {
     memos, selectedId, editorContent, isSaving,
     selectMemo, createMemo, deleteMemo, saveMemo, updateContent,
     reorderMemos, updateCategory, moveMemoToCategory,
+    exportMemos, importMemos,
   }
 }

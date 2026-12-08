@@ -1,11 +1,13 @@
-import { useMemo } from 'react'
-import { Plus } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Download, Plus, Settings, Upload } from 'lucide-react'
+import { toast } from 'sonner'
 import {
   DndContext, closestCenter, PointerSensor, useSensor, useSensors, useDroppable,
 } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy, arrayMove } from '@dnd-kit/sortable'
 import { Button } from '@/components/ui/button'
 import { MemoListItem } from './MemoListItem'
+import { parseImportFile } from '@/lib/backup'
 
 function CategoryHeader({ category, count }) {
   const { setNodeRef, isOver } = useDroppable({ id: `cat:${category}` })
@@ -22,8 +24,93 @@ function CategoryHeader({ category, count }) {
   )
 }
 
-export function MemoList({ memos, selectedId, onSelect, onCreate, onReorder, onUpdateCategory, onMoveMemoToCategory }) {
+// Shown after a backup file is chosen: asks whether to add its memos or replace every memo,
+// with a second confirmation before replacing.
+function ImportConfirmBar({ importCount, existingCount, isImporting, onImport, onCancel }) {
+  const [confirmingReplace, setConfirmingReplace] = useState(false)
+
+  return (
+    <div className="mx-2 mb-1 rounded border bg-muted/50 px-2 py-2 text-xs">
+      {confirmingReplace ? (
+        <>
+          <p className="mb-2">今ある{existingCount}件を削除して置き換えますか？</p>
+          <div className="flex gap-1">
+            <Button variant="destructive" size="sm" disabled={isImporting} onClick={() => onImport('replace')}>
+              はい
+            </Button>
+            <Button variant="secondary" size="sm" disabled={isImporting} onClick={() => setConfirmingReplace(false)}>
+              いいえ
+            </Button>
+          </div>
+        </>
+      ) : (
+        <>
+          <p className="mb-2">{importCount}件のメモを読み込みます</p>
+          <div className="flex flex-wrap gap-1">
+            <Button variant="secondary" size="sm" disabled={isImporting} onClick={() => onImport('merge')}>
+              追加
+            </Button>
+            {existingCount > 0 && (
+              <Button variant="ghost" size="sm" disabled={isImporting} onClick={() => setConfirmingReplace(true)}>
+                置き換え
+              </Button>
+            )}
+            <Button variant="ghost" size="sm" disabled={isImporting} onClick={onCancel}>
+              キャンセル
+            </Button>
+          </div>
+        </>
+      )}
+    </div>
+  )
+}
+
+export function MemoList({ memos, selectedId, onSelect, onCreate, onReorder, onUpdateCategory, onMoveMemoToCategory, onExport, onImport }) {
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }))
+  const fileInputRef = useRef(null)
+  const [pendingImport, setPendingImport] = useState(null)
+  const [isImporting, setIsImporting] = useState(false)
+  const menuRef = useRef(null)
+  const [showMenu, setShowMenu] = useState(false)
+
+  // Close the settings menu on a click outside it or on Escape.
+  useEffect(() => {
+    if (!showMenu) return
+    const onMouseDown = (e) => {
+      if (menuRef.current && !menuRef.current.contains(e.target)) setShowMenu(false)
+    }
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setShowMenu(false)
+    }
+    document.addEventListener('mousedown', onMouseDown)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', onMouseDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [showMenu])
+
+  const handleFileChange = async (e) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    try {
+      const imported = await parseImportFile(file)
+      setPendingImport(prev => ({ id: (prev?.id ?? 0) + 1, memos: imported }))
+    } catch (err) {
+      setPendingImport(null)
+      toast.error(err.message)
+    }
+  }
+
+  const handleImport = async (mode) => {
+    setIsImporting(true)
+    try {
+      if (await onImport(pendingImport.memos, mode)) setPendingImport(null)
+    } finally {
+      setIsImporting(false)
+    }
+  }
 
   const grouped = useMemo(() => {
     const map = {}
@@ -94,12 +181,70 @@ export function MemoList({ memos, selectedId, onSelect, onCreate, onReorder, onU
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-center justify-end px-3 py-2">
+      <div className="flex items-center justify-between px-3 py-2">
+        <div ref={menuRef} className="relative">
+          <Button
+            variant="ghost"
+            size="sm"
+            title="設定"
+            aria-label="設定"
+            aria-haspopup="menu"
+            aria-expanded={showMenu}
+            onClick={() => setShowMenu(v => !v)}
+          >
+            <Settings className="h-4 w-4" />
+          </Button>
+          {showMenu && (
+            <div
+              role="menu"
+              className="absolute left-0 top-full mt-1 z-50 min-w-[160px] rounded-md border bg-popover p-1 shadow-md"
+            >
+              <button
+                type="button"
+                role="menuitem"
+                className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-xs hover:bg-accent"
+                onClick={() => { setShowMenu(false); onExport() }}
+              >
+                <Download className="h-4 w-4" />
+                エクスポート
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                disabled={isImporting}
+                className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-xs hover:bg-accent disabled:opacity-50"
+                onClick={() => { setShowMenu(false); fileInputRef.current?.click() }}
+              >
+                <Upload className="h-4 w-4" />
+                インポート
+              </button>
+            </div>
+          )}
+        </div>
+        {/* Kept outside the menu so it stays mounted while the file picker is open. */}
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".json,application/json"
+          className="hidden"
+          onChange={handleFileChange}
+        />
         <Button variant="secondary" size="sm" onClick={onCreate}>
           <Plus className="h-4 w-4 mr-1" />
           登録
         </Button>
       </div>
+      {/* Keyed per chosen file so a pending replace confirmation does not carry over. */}
+      {pendingImport && (
+        <ImportConfirmBar
+          key={pendingImport.id}
+          importCount={pendingImport.memos.length}
+          existingCount={memos.length}
+          isImporting={isImporting}
+          onImport={handleImport}
+          onCancel={() => setPendingImport(null)}
+        />
+      )}
       <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar">
         <div className="p-2">
           {memos.length === 0 ? (
