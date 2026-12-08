@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Download, Plus, Settings, Upload } from 'lucide-react'
+import { BookOpen, Download, Plus, Settings, Upload } from 'lucide-react'
 import { toast } from 'sonner'
 import {
   DndContext, closestCenter, PointerSensor, useSensor, useSensors, useDroppable,
@@ -217,6 +217,20 @@ export function MemoList({ memos, selectedId, onSelect, onCreate, onReorder, onU
               >
                 <Upload className="h-4 w-4" />
                 インポート
+              </button>
+              <div role="separator" className="my-1 h-px bg-border" />
+              <button
+                type="button"
+                role="menuitem"
+                className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-xs hover:bg-accent"
+                onClick={() => {
+                  setShowMenu(false)
+                  // Named so a second click brings the same window back instead of opening another.
+                  window.open(`${import.meta.env.BASE_URL}manual.html`, 'memo-manual', 'width=960,height=800')
+                }}
+              >
+                <BookOpen className="h-4 w-4" />
+                マニュアル
               </button>
             </div>
           )}

@@ -1,0 +1,742 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使い方マニュアル - Markdown メモ</title>
+<link rel="icon" href="/markdown/favicon.ico" sizes="48x48">
+<link rel="icon" href="/markdown/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic&family=BIZ+UDPGothic:wght@400;700&display=swap">
+<style>
+  :root {
+    --fg: #252525;
+    --muted: #737373;
+    --line: #ccc;
+    --soft: #f5f5f5;
+    --accent: #2563eb;
+    --accent-soft: #dbeafe;
+    --danger: #e7000b;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    color: var(--fg);
+    background: #fff;
+    font-family: "BIZ UDPGothic", sans-serif;
+    font-size: 16px;
+    line-height: 1.8;
+  }
+  main { max-width: 880px; margin: 0 auto; padding: 32px 20px 80px; }
+  header.hero { border-bottom: 1px solid var(--line); padding-bottom: 20px; margin-bottom: 28px; }
+  .hero-title { display: flex; align-items: center; gap: 14px; }
+  .hero-title img { width: 48px; height: 48px; }
+  h1 { font-size: 1.7rem; margin: 0; line-height: 1.3; }
+  .lead { color: var(--muted); margin: 10px 0 0; }
+  h2 {
+    font-size: 1.3rem;
+    margin: 56px 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--fg);
+    scroll-margin-top: 16px;
+  }
+  h2 .chap { color: var(--accent); margin-right: .4em; }
+  h3 { font-size: 1.05rem; margin: 28px 0 8px; }
+  p { margin: 8px 0; }
+  a { color: var(--accent); }
+  code, pre { font-family: "BIZ UDGothic", monospace; font-size: .9em; }
+  code { background: var(--soft); border-radius: 4px; padding: 1px 5px; }
+  pre { margin: 0; white-space: pre; }
+  pre code { background: none; padding: 0; }
+  kbd {
+    font-family: inherit; font-size: .85em;
+    border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px;
+    padding: 0 6px; background: #fff;
+  }
+
+  /* Table of contents */
+  nav.toc { background: var(--soft); border-radius: 12px; padding: 16px 20px; }
+  nav.toc h2 { all: unset; display: block; font-weight: bold; margin-bottom: 6px; }
+  nav.toc ol { margin: 0; padding-left: 1.6em; columns: 2; column-gap: 32px; }
+  nav.toc li { break-inside: avoid; }
+  nav.toc a { color: var(--fg); text-decoration: none; }
+  nav.toc a:hover { color: var(--accent); text-decoration: underline; }
+  @media (max-width: 600px) { nav.toc ol { columns: 1; } }
+
+  /* Numbered badges that match the numbers in the figures */
+  .num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 1.5em; height: 1.5em; border-radius: 50%;
+    background: var(--accent); color: #fff;
+    font-size: .8em; font-weight: bold; line-height: 1;
+    margin-right: .45em; vertical-align: .1em; text-indent: 0;
+  }
+  ul.points { list-style: none; padding: 0; margin: 10px 0; }
+  ul.points li { margin: 6px 0; padding-left: 2.1em; text-indent: -2.1em; }
+  ol.steps { padding-left: 1.4em; }
+  ol.steps li { margin: 6px 0; }
+
+  /* Figures */
+  figure {
+    margin: 18px 0; padding: 18px;
+    border: 1px solid #e5e5e5; border-radius: 12px; background: #fafafa;
+  }
+  .fig-scroll { overflow-x: auto; }
+  figure svg { display: block; width: 100%; height: auto; margin: 0 auto; }
+  figure svg.wide { min-width: 560px; }
+  figure svg.small { max-width: 320px; }
+  figcaption { color: var(--muted); font-size: .85rem; text-align: center; margin-top: 10px; }
+  @media (max-width: 600px) {
+    .fig-scroll + figcaption::after { content: "(図は横にスクロールできます)"; display: block; }
+  }
+
+  /* Shapes and text inside the figures */
+  svg text { font-family: "BIZ UDPGothic", sans-serif; fill: var(--fg); font-size: 12px; }
+  svg .mono { font-family: "BIZ UDGothic", monospace; }
+  svg .t-s { font-size: 10px; fill: var(--muted); }
+  svg .t-b { font-weight: bold; }
+  svg .t-w { fill: #fff; }
+  svg .t-red { fill: var(--danger); }
+  svg .t-mid { text-anchor: middle; }
+  svg .box { fill: #fff; stroke: var(--line); }
+  svg .soft { fill: var(--soft); }
+  svg .sel { fill: #ededed; }
+  svg .btn { fill: #ececec; }
+  svg .danger { fill: var(--danger); }
+  svg .hl { fill: var(--accent-soft); }
+  svg .rule { stroke: var(--line); }
+  svg .arrow { stroke: var(--accent); stroke-width: 2; fill: none; marker-end: url(#arrow-head); }
+  svg .arrow.dash { stroke-dasharray: 6 4; }
+  svg .arrow.gray { stroke: #aaa; marker-end: url(#arrow-head-gray); }
+  svg .leader { stroke: var(--accent); stroke-width: 1; stroke-dasharray: 3 3; }
+  svg .co circle { fill: var(--accent); }
+  svg .co text { fill: #fff; font-size: 12px; font-weight: bold; text-anchor: middle; dominant-baseline: central; }
+  svg .gear { fill: none; stroke: #555; }
+
+  /* Markdown cheat sheet */
+  table.cheat { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: .95rem; }
+  table.cheat th, table.cheat td { border: 1px solid var(--line); padding: 8px 12px; vertical-align: top; text-align: left; }
+  table.cheat th { background: var(--soft); white-space: nowrap; }
+  table.cheat td.what { white-space: nowrap; font-weight: bold; }
+  table.cheat .result h1, table.cheat .result h2 { border: none; margin: 0; padding: 0; line-height: 1.4; }
+  table.cheat .result h1 { font-size: 1.5rem; }
+  table.cheat .result h2 { font-size: 1.2rem; }
+  table.cheat .result ul, table.cheat .result ol { margin: 0; padding-left: 1.4em; }
+  table.cheat .result ul.task { list-style: none; padding-left: .2em; }
+  table.cheat .result blockquote { margin: 0; padding-left: 12px; border-left: 3px solid var(--line); color: var(--muted); }
+  table.cheat .result table { border-collapse: collapse; }
+  table.cheat .result table th, table.cheat .result table td { padding: 2px 12px; }
+  table.cheat .result hr { border: none; border-top: 1px solid var(--line); margin: 10px 0; }
+  table.cheat .result pre { background: var(--soft); padding: 6px 10px; border-radius: 6px; }
+  @media (max-width: 600px) {
+    table.cheat, table.cheat tbody, table.cheat tr, table.cheat td { display: block; width: 100%; }
+    table.cheat thead { display: none; }
+    table.cheat tr { margin-bottom: 12px; }
+    table.cheat td { border-top: none; }
+    table.cheat td.what { border-top: 1px solid var(--line); background: var(--soft); }
+  }
+
+  /* Notes */
+  .note {
+    border-left: 4px solid var(--accent); background: #f3f7ff;
+    border-radius: 0 8px 8px 0; padding: 10px 16px; margin: 16px 0;
+  }
+  .note.warn { border-left-color: var(--danger); background: #fff5f5; }
+  .note strong:first-child { display: block; }
+
+  .to-top { display: block; text-align: right; font-size: .85rem; margin-top: 12px; }
+  footer { margin-top: 64px; color: var(--muted); font-size: .85rem; text-align: center; }
+
+  @media print {
+    html { scroll-behavior: auto; }
+    .to-top { display: none; }
+    figure, table.cheat tr, .note { break-inside: avoid; }
+    h2 { break-after: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Arrow heads shared by every figure. Not display:none, so the markers still render. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="arrow-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrow-head-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#aaa"/>
+    </marker>
+  </defs>
+</svg>
+
+<main>
+  <header class="hero" id="top">
+    <div class="hero-title">
+      <img src="/markdown/favicon.svg" alt="">
+      <h1>Markdown メモ 使い方マニュアル</h1>
+    </div>
+    <p class="lead">Markdown (マークダウン) という簡単な記法でメモを書き, 見やすく整えて表示するメモ帳アプリです.
+      メモはお使いのブラウザの中だけに保存されます.</p>
+  </header>
+
+  <nav class="toc" aria-label="目次">
+    <h2>目次</h2>
+    <ol>
+      <li><a href="#screen">画面のつくり</a></li>
+      <li><a href="#create">メモを作る</a></li>
+      <li><a href="#title">タイトルのしくみ</a></li>
+      <li><a href="#edit">メモを見る・直す・消す</a></li>
+      <li><a href="#markdown">Markdown の書き方早見表</a></li>
+      <li><a href="#category">カテゴリで分ける</a></li>
+      <li><a href="#reorder">並べ替え・カテゴリの移動</a></li>
+      <li><a href="#backup">バックアップ (エクスポート / インポート)</a></li>
+      <li><a href="#storage">データの保存場所と注意</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <section>
+    <h2 id="screen"><span class="chap">1</span>画面のつくり</h2>
+    <h3>パソコンの場合</h3>
+    <p>左側にメモの一覧, 右側に選んだメモの内容が表示されます.</p>
+    <figure>
+      <div class="fig-scroll">
+      <svg class="wide" viewBox="0 0 720 300" role="img" aria-label="パソコンでの画面構成">
+        <rect class="box" x="10" y="10" width="700" height="280" rx="10"/>
+        <!-- left pane -->
+        <line class="rule" x1="220" y1="10" x2="220" y2="290"/>
+        <g transform="translate(36,36)">
+          <circle class="gear" r="7" stroke-width="3" stroke-dasharray="2.4 2"/>
+          <circle class="gear" r="2.5" stroke-width="1.5"/>
+        </g>
+        <rect class="btn" x="150" y="24" width="58" height="24" rx="6"/>
+        <text x="179" y="40" class="t-mid">+ 登録</text>
+
+        <text x="24" y="74" class="t-s t-b">一般</text>
+        <rect class="soft" x="184" y="64" width="28" height="14" rx="7"/>
+        <text x="198" y="74" class="t-s t-mid" style="font-size:9px">2件</text>
+        <rect class="sel" x="18" y="82" width="194" height="40" rx="6"/>
+        <text x="26" y="106" class="t-s">⋮⋮</text>
+        <text x="42" y="99">買い物リスト</text>
+        <text x="42" y="114" class="t-s" style="font-size:9px">2026年12月9日</text>
+        <text x="42" y="141">会議メモ</text>
+        <text x="26" y="148" class="t-s">⋮⋮</text>
+        <text x="42" y="156" class="t-s" style="font-size:9px">2026年12月8日</text>
+
+        <text x="24" y="190" class="t-s t-b">仕事</text>
+        <rect class="soft" x="184" y="180" width="28" height="14" rx="7"/>
+        <text x="198" y="190" class="t-s t-mid" style="font-size:9px">1件</text>
+        <text x="42" y="215">週報</text>
+        <text x="26" y="222" class="t-s">⋮⋮</text>
+        <text x="42" y="230" class="t-s" style="font-size:9px">2026年12月5日</text>
+
+        <!-- right pane -->
+        <rect class="btn" x="560" y="24" width="62" height="26" rx="6"/>
+        <text x="591" y="41" class="t-mid">編集</text>
+        <rect class="danger" x="630" y="24" width="66" height="26" rx="6"/>
+        <text x="663" y="41" class="t-mid t-w">削除</text>
+        <text x="250" y="92" class="t-b" style="font-size:22px">買い物リスト</text>
+        <text x="256" y="128" style="font-size:14px">• 牛乳</text>
+        <text x="256" y="154" style="font-size:14px">• 卵</text>
+        <text x="256" y="180" style="font-size:14px">• パン</text>
+
+        <!-- callouts -->
+        <g class="co" transform="translate(64,36)"><circle r="11"/><text>1</text></g>
+        <g class="co" transform="translate(128,36)"><circle r="11"/><text>2</text></g>
+        <g class="co" transform="translate(115,262)"><circle r="11"/><text>3</text></g>
+        <g class="co" transform="translate(470,200)"><circle r="11"/><text>4</text></g>
+        <g class="co" transform="translate(538,37)"><circle r="11"/><text>5</text></g>
+      </svg>
+      </div>
+      <figcaption>図 1-1 パソコンでの画面</figcaption>
+    </figure>
+    <ul class="points">
+      <li><span class="num">1</span><b>歯車ボタン</b> … エクスポート・インポート・このマニュアルを開くメニューです.</li>
+      <li><span class="num">2</span><b>「+ 登録」ボタン</b> … 新しいメモを作ります.</li>
+      <li><span class="num">3</span><b>メモ一覧</b> … カテゴリごとにまとまって並びます. 見出しの横の「○件」はそのカテゴリのメモの数です.</li>
+      <li><span class="num">4</span><b>表示エリア</b> … 一覧で選んだメモが, 整った見た目で表示されます.</li>
+      <li><span class="num">5</span><b>「編集」「削除」ボタン</b> … 表示中のメモを直したり消したりします.</li>
+    </ul>
+
+    <h3>スマートフォンの場合</h3>
+    <p>画面が狭いため, 「一覧」「詳細」「編集」の 3 つの画面を切り替えて使います.</p>
+    <figure>
+      <div class="fig-scroll">
+      <svg class="wide" viewBox="0 -24 720 364" role="img" aria-label="スマートフォンでの画面の切り替わり">
+        <!-- phone 1: list -->
+        <rect class="box" x="30" y="16" width="150" height="290" rx="18"/>
+        <g transform="translate(50,52)">
+          <circle class="gear" r="5" stroke-width="2.4" stroke-dasharray="1.8 1.5"/>
+        </g>
+        <rect class="btn" x="126" y="42" width="44" height="20" rx="5"/>
+        <text x="148" y="56" class="t-mid" style="font-size:10px">+ 登録</text>
+        <text x="42" y="84" class="t-s t-b">一般</text>
+        <rect class="sel" x="38" y="90" width="134" height="30" rx="5"/>
+        <text x="48" y="109" style="font-size:11px">買い物リスト</text>
+        <text x="48" y="143" style="font-size:11px">会議メモ</text>
+        <text x="42" y="176" class="t-s t-b">仕事</text>
+        <text x="48" y="200" style="font-size:11px">週報</text>
+        <text x="105" y="330" class="t-mid t-b">一覧</text>
+
+        <!-- phone 2: detail -->
+        <rect class="box" x="285" y="16" width="150" height="290" rx="18"/>
+        <text x="297" y="57" style="font-size:10px">← 戻る</text>
+        <rect class="btn" x="350" y="42" width="38" height="20" rx="5"/>
+        <text x="369" y="56" class="t-mid" style="font-size:10px">編集</text>
+        <rect class="danger" x="392" y="42" width="36" height="20" rx="5"/>
+        <text x="410" y="56" class="t-mid t-w" style="font-size:10px">削除</text>
+        <line class="rule" x1="285" y1="72" x2="435" y2="72"/>
+        <text x="297" y="100" class="t-b" style="font-size:15px">買い物リスト</text>
+        <text x="300" y="126" style="font-size:11px">• 牛乳</text>
+        <text x="300" y="146" style="font-size:11px">• 卵</text>
+        <text x="300" y="166" style="font-size:11px">• パン</text>
+        <text x="360" y="330" class="t-mid t-b">詳細</text>
+
+        <!-- phone 3: edit -->
+        <rect class="box" x="540" y="16" width="150" height="290" rx="18"/>
+        <text x="552" y="57" class="t-b" style="font-size:11px">編集</text>
+        <rect class="btn" x="580" y="42" width="54" height="20" rx="5"/>
+        <text x="607" y="56" class="t-mid" style="font-size:10px">キャンセル</text>
+        <rect class="btn" x="640" y="42" width="38" height="20" rx="5"/>
+        <text x="659" y="56" class="t-mid" style="font-size:10px">更新</text>
+        <line class="rule" x1="540" y1="72" x2="690" y2="72"/>
+        <text x="552" y="98" class="mono" style="font-size:11px"># 買い物リスト</text>
+        <text x="552" y="118" class="mono" style="font-size:11px">- 牛乳</text>
+        <text x="552" y="138" class="mono" style="font-size:11px">- 卵</text>
+        <text x="552" y="158" class="mono" style="font-size:11px">- パン|</text>
+        <text x="615" y="330" class="t-mid t-b">編集</text>
+
+        <!-- transitions -->
+        <path class="arrow" d="M190 130 H276"/>
+        <text x="233" y="120" class="t-mid" style="font-size:11px">メモをタップ</text>
+        <path class="arrow gray" d="M276 180 H190"/>
+        <text x="233" y="200" class="t-mid t-s">「戻る」</text>
+        <path class="arrow" d="M445 130 H531"/>
+        <text x="488" y="120" class="t-mid" style="font-size:11px">「編集」</text>
+        <path class="arrow gray" d="M531 180 H445"/>
+        <text x="488" y="200" class="t-mid t-s">「更新」/</text>
+        <text x="488" y="214" class="t-mid t-s">「キャンセル」</text>
+        <path class="arrow dash" d="M148 34 C 148 -2, 615 -2, 615 12"/>
+        <text x="380" y="-10" class="t-mid t-s">「+ 登録」を押すと直接 編集画面へ</text>
+      </svg>
+      </div>
+      <figcaption>図 1-2 スマートフォンでの画面の切り替わり</figcaption>
+    </figure>
+    <a class="to-top" href="#top">▲ 目次へ戻る</a>
+  </section>
+
+  <!-- 2 -->
+  <section>
+    <h2 id="create"><span class="chap">2</span>メモを作る</h2>
+    <p>一覧の上にある <b>「+ 登録」</b> を押すと, 新しいメモの編集画面が開きます.</p>
+    <figure>
+      <div class="fig-scroll">
+      <svg class="wide" viewBox="0 0 720 260" role="img" aria-label="メモの編集画面">
+        <rect class="box" x="10" y="10" width="700" height="240" rx="10"/>
+        <!-- editor -->
+        <text x="24" y="38" class="t-b" style="font-size:13px">編集</text>
+        <rect class="btn" x="224" y="22" width="70" height="24" rx="6"/>
+        <text x="259" y="38" class="t-mid">キャンセル</text>
+        <rect class="btn" x="300" y="22" width="48" height="24" rx="6"/>
+        <text x="324" y="38" class="t-mid">登録</text>
+        <line class="rule" x1="10" y1="58" x2="360" y2="58"/>
+        <text x="24" y="88" class="mono" style="font-size:13px"># 買い物リスト</text>
+        <text x="24" y="112" class="mono" style="font-size:13px">- 牛乳</text>
+        <text x="24" y="136" class="mono" style="font-size:13px">- 卵</text>
+        <text x="24" y="184" class="mono" style="font-size:13px">**今日中に**買う</text>
+        <!-- handle -->
+        <line class="rule" x1="360" y1="10" x2="360" y2="250"/>
+        <rect x="356" y="128" width="8" height="26" rx="3" fill="#bbb"/>
+        <!-- preview -->
+        <text x="384" y="90" class="t-b" style="font-size:22px">買い物リスト</text>
+        <text x="390" y="124" style="font-size:14px">• 牛乳</text>
+        <text x="390" y="150" style="font-size:14px">• 卵</text>
+        <text x="384" y="186" style="font-size:14px"><tspan class="t-b">今日中に</tspan>買う</text>
+
+        <g class="co" transform="translate(220,124)"><circle r="11"/><text>1</text></g>
+        <g class="co" transform="translate(600,124)"><circle r="11"/><text>2</text></g>
+        <g class="co" transform="translate(360,186)"><circle r="11"/><text>3</text></g>
+        <g class="co" transform="translate(324,72)"><circle r="11"/><text>4</text></g>
+      </svg>
+      </div>
+      <figcaption>図 2-1 編集画面 (パソコン). 左で書いた内容が右にすぐ反映されます</figcaption>
+    </figure>
+    <ul class="points">
+      <li><span class="num">1</span>左側の入力欄に Markdown で本文を書きます (書き方は <a href="#markdown">5 章</a>).</li>
+      <li><span class="num">2</span>右側に, 仕上がりの見た目がリアルタイムで表示されます.</li>
+      <li><span class="num">3</span>まん中の境目をドラッグすると, 左右の幅を変えられます.</li>
+      <li><span class="num">4</span><b>「登録」</b> で保存します. やめるときは <b>「キャンセル」</b> (書いた内容は保存されません).</li>
+    </ul>
+    <p>スマートフォンでは入力欄だけが表示されます. 仕上がりは登録後の詳細画面で確認できます.</p>
+    <div class="note warn">
+      <strong>自動保存はありません</strong>
+      「登録」(既存メモの場合は「更新」) を押すまで保存されません. 書いている途中でページを閉じたり再読み込みしたりすると, 内容は失われます.
+    </div>
+    <a class="to-top" href="#top">▲ 目次へ戻る</a>
+  </section>
+
+  <!-- 3 -->
+  <section>
+    <h2 id="title"><span class="chap">3</span>タイトルのしくみ</h2>
+    <p>タイトル専用の入力欄はありません. <b>本文の 1 行目が, そのまま一覧に表示されるタイトル</b>になります.</p>
+    <figure>
+      <div class="fig-scroll">
+      <svg class="wide" viewBox="0 0 640 150" role="img" aria-label="本文の1行目がタイトルになる">
+        <text x="10" y="14" class="t-s">メモの本文</text>
+        <rect class="box" x="10" y="22" width="260" height="110" rx="8"/>
+        <rect class="hl" x="18" y="32" width="244" height="26" rx="4"/>
+        <text x="28" y="50" class="mono" style="font-size:13px"># 買い物リスト</text>
+        <text x="28" y="82" class="mono" style="font-size:13px">- 牛乳</text>
+        <text x="28" y="106" class="mono" style="font-size:13px">- 卵</text>
+
+        <path class="arrow" d="M276 45 H392"/>
+        <text x="334" y="35" class="t-mid" style="font-size:11px">1 行目がタイトルに</text>
+
+        <text x="400" y="14" class="t-s">メモ一覧</text>
+        <rect class="sel" x="400" y="22" width="230" height="46" rx="6"/>
+        <text x="410" y="50" class="t-s">⋮⋮</text>
+        <text x="428" y="43" style="font-size:13px">買い物リスト</text>
+        <text x="428" y="59" class="t-s" style="font-size:9px">2026年12月9日</text>
+        <text x="400" y="96" class="t-s" style="font-size:11px">先頭の「#」は自動で外れます.</text>
+        <text x="400" y="116" class="t-s" style="font-size:11px">1 行目が空のときは「無題」になります.</text>
+      </svg>
+      </div>
+      <figcaption>図 3-1 1 行目がタイトルになる</figcaption>
+    </figure>
+    <div class="note">
+      <strong>おすすめ</strong>
+      1 行目を <code># 見出し</code> にしておくと, 一覧ではタイトル, 表示画面では大きな見出しになり, 見分けやすくなります.
+    </div>
+    <a class="to-top" href="#top">▲ 目次へ戻る</a>
+  </section>
+
+  <!-- 4 -->
+  <section>
+    <h2 id="edit"><span class="chap">4</span>メモを見る・直す・消す</h2>
+    <h3>見る</h3>
+    <p>一覧のメモをクリック (スマートフォンではタップ) すると, 内容が表示されます.</p>
+    <h3>直す</h3>
+    <ol class="steps">
+      <li>表示中のメモの <b>「編集」</b> を押します.</li>
+      <li>本文を書き換えて <b>「更新」</b> を押すと保存されます. 一覧の日付も更新日に変わります.</li>
+    </ol>
+    <h3>消す</h3>
+    <p>間違って消さないよう, 確認が 1 回入ります.</p>
+    <figure>
+      <div class="fig-scroll">
+      <svg class="wide" viewBox="0 0 640 120" role="img" aria-label="削除の確認">
+        <text x="20" y="22" class="t-b">1. 「削除」を押す</text>
+        <rect class="btn" x="20" y="40" width="64" height="28" rx="6"/>
+        <text x="52" y="58" class="t-mid">編集</text>
+        <rect class="danger" x="92" y="40" width="64" height="28" rx="6"/>
+        <text x="124" y="58" class="t-mid t-w">削除</text>
+
+        <path class="arrow" d="M174 54 H250"/>
+
+        <text x="268" y="22" class="t-b">2. 確認が出るので「はい」</text>
+        <text x="268" y="59">削除しますか？</text>
+        <rect class="danger" x="370" y="40" width="52" height="28" rx="6"/>
+        <text x="396" y="58" class="t-mid t-w">はい</text>
+        <rect class="btn" x="428" y="40" width="60" height="28" rx="6"/>
+        <text x="458" y="58" class="t-mid">いいえ</text>
+        <text x="268" y="100" class="t-s" style="font-size:11px">「はい」→ メモを削除 ／ 「いいえ」→ 何もせず元に戻る</text>
+      </svg>
+      </div>
+      <figcaption>図 4-1 削除は 2 段階</figcaption>
+    </figure>
+    <div class="note warn">
+      <strong>削除したメモは元に戻せません</strong>
+      大切なメモは, 事前に <a href="#backup">エクスポート</a> でバックアップを取っておきましょう.
+    </div>
+    <a class="to-top" href="#top">▲ 目次へ戻る</a>
+  </section>
+
+  <!-- 5 -->
+  <section>
+    <h2 id="markdown"><span class="chap">5</span>Markdown の書き方早見表</h2>
+    <p>記号を少し付けるだけで, 見出しや箇条書きなどの見た目を付けられます. 左の「書き方」のとおりに入力すると, 右の「表示」のようになります.</p>
+    <table class="cheat">
+      <thead><tr><th>用途</th><th>書き方</th><th>表示</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="what">見出し</td>
+          <td><pre><code># 大見出し
+## 中見出し</code></pre></td>
+          <td class="result"><h1>大見出し</h1><h2>中見出し</h2></td>
+        </tr>
+        <tr>
+          <td class="what">太字</td>
+          <td><code>**大事**なこと</code></td>
+          <td class="result"><b>大事</b>なこと</td>
+        </tr>
+        <tr>
+          <td class="what">斜体</td>
+          <td><code>*ななめ*</code></td>
+          <td class="result"><i>ななめ</i></td>
+        </tr>
+        <tr>
+          <td class="what">取り消し線</td>
+          <td><code>~~中止~~</code></td>
+          <td class="result"><del>中止</del></td>
+        </tr>
+        <tr>
+          <td class="what">箇条書き</td>
+          <td><pre><code>- りんご
+- みかん
+  - 温州みかん</code></pre></td>
+          <td class="result"><ul><li>りんご</li><li>みかん<ul><li>温州みかん</li></ul></li></ul></td>
+        </tr>
+        <tr>
+          <td class="what">番号付き</td>
+          <td><pre><code>1. 準備する
+2. 実行する</code></pre></td>
+          <td class="result"><ol><li>準備する</li><li>実行する</li></ol></td>
+        </tr>
+        <tr>
+          <td class="what">チェックリスト</td>
+          <td><pre><code>- [ ] 牛乳を買う
+- [x] 卵を買う</code></pre></td>
+          <td class="result"><ul class="task"><li><input type="checkbox" disabled> 牛乳を買う</li><li><input type="checkbox" checked disabled> 卵を買う</li></ul></td>
+        </tr>
+        <tr>
+          <td class="what">リンク</td>
+          <td><code>[検索](https://example.com)</code></td>
+          <td class="result"><a href="https://example.com" onclick="return false">検索</a></td>
+        </tr>
+        <tr>
+          <td class="what">引用</td>
+          <td><code>&gt; 引用した文</code></td>
+          <td class="result"><blockquote>引用した文</blockquote></td>
+        </tr>
+        <tr>
+          <td class="what">コード</td>
+          <td><pre><code>文中は `code` のように
+
+```
+複数行のコード
+```</code></pre></td>
+          <td class="result">文中は <code>code</code> のように<pre><code>複数行のコード</code></pre></td>
+        </tr>
+        <tr>
+          <td class="what">表</td>
+          <td><pre><code>| 品名 | 数 |
+| --- | --- |
+| 卵 | 10 |</code></pre></td>
+          <td class="result"><table><tr><th>品名</th><th>数</th></tr><tr><td>卵</td><td>10</td></tr></table></td>
+        </tr>
+        <tr>
+          <td class="what">区切り線</td>
+          <td><code>---</code></td>
+          <td class="result"><hr></td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="note">
+      <strong>改行のコツ</strong>
+      Markdown では, 1 回 <kbd>Enter</kbd> で改行しただけでは表示上つながって 1 行になります.
+      段落を分けたいときは <b>空行を 1 行</b> 入れてください. 段落の中で改行したいときは, 行の最後に <b>半角スペースを 2 つ</b> 入れます.
+    </div>
+    <a class="to-top" href="#top">▲ 目次へ戻る</a>
+  </section>
+
+  <!-- 6 -->
+  <section>
+    <h2 id="category"><span class="chap">6</span>カテゴリで分ける</h2>
+    <p>メモは「カテゴリ」でグループ分けできます. 新しく作ったメモは <b>「一般」</b> カテゴリに入ります. (パソコンでの操作です)</p>
+    <figure>
+      <div class="fig-scroll">
+      <svg class="wide" viewBox="0 0 640 210" role="img" aria-label="カテゴリの変更">
+        <rect class="box" x="10" y="10" width="300" height="190" rx="8"/>
+        <rect class="sel" x="20" y="26" width="280" height="42" rx="6"/>
+        <text x="28" y="51" class="t-s">⋮⋮</text>
+        <text x="46" y="44">週報</text>
+        <text x="46" y="60" class="t-s" style="font-size:9px">2026年12月5日</text>
+        <rect x="264" y="36" width="26" height="20" rx="4" fill="#dcdcdc"/>
+        <text x="277" y="50" class="t-mid t-b">…</text>
+
+        <!-- popover -->
+        <rect class="box" x="116" y="76" width="184" height="104" rx="8" style="filter:drop-shadow(0 2px 4px rgba(0,0,0,.12))"/>
+        <text x="128" y="96" class="t-s">カテゴリ</text>
+        <rect x="128" y="104" width="160" height="26" rx="4" fill="#fff" stroke="#2563eb"/>
+        <text x="136" y="122">仕事|</text>
+        <rect class="soft" x="128" y="142" width="34" height="20" rx="4"/>
+        <text x="145" y="156" class="t-mid" style="font-size:10px">一般</text>
+        <rect class="soft" x="168" y="142" width="34" height="20" rx="4"/>
+        <text x="185" y="156" class="t-mid" style="font-size:10px">仕事</text>
+        <rect class="soft" x="208" y="142" width="34" height="20" rx="4"/>
+        <text x="225" y="156" class="t-mid" style="font-size:10px">趣味</text>
+
+        <line class="leader" x1="292" y1="46" x2="338" y2="46"/>
+        <line class="leader" x1="290" y1="117" x2="338" y2="117"/>
+        <line class="leader" x1="244" y1="152" x2="338" y2="152"/>
+        <g class="co" transform="translate(350,46)"><circle r="11"/><text>1</text></g>
+        <g class="co" transform="translate(350,117)"><circle r="11"/><text>2</text></g>
+        <g class="co" transform="translate(350,152)"><circle r="11"/><text>3</text></g>
+        <text x="368" y="50">メモにマウスを乗せると「…」が出る</text>
+        <text x="368" y="121">新しいカテゴリ名を入力して Enter</text>
+        <text x="368" y="156">今あるカテゴリはクリックで選ぶ</text>
+      </svg>
+      </div>
+      <figcaption>図 6-1 カテゴリの変更</figcaption>
+    </figure>
+    <ol class="steps">
+      <li>一覧のメモにマウスを乗せると, 右端に <b>「…」</b> が出るので押します. <span class="num">1</span></li>
+      <li>入力欄にカテゴリ名を書いて <kbd>Enter</kbd> を押すか, 入力欄の外をクリックすると確定します. 書いた名前のカテゴリがなければ新しく作られます. <span class="num">2</span></li>
+      <li>下に並んでいる今あるカテゴリ名をクリックしても選べます. <span class="num">3</span></li>
+    </ol>
+    <p>入力をやめるときは <kbd>Esc</kbd> を押します. カテゴリ名を空にすると「一般」に戻ります.
+      カテゴリは「一般」が一番上, それ以外は名前の順に並びます. メモが 1 件もなくなったカテゴリは自動で消えます.</p>
+    <a class="to-top" href="#top">▲ 目次へ戻る</a>
+  </section>
+
+  <!-- 7 -->
+  <section>
+    <h2 id="reorder"><span class="chap">7</span>並べ替え・カテゴリの移動</h2>
+    <p>メモの左端にある <b>⋮⋮ (つまみ)</b> をドラッグすると, 順番を入れ替えたり, 別のカテゴリへ移したりできます. (パソコンでの操作です)</p>
+    <figure>
+      <div class="fig-scroll">
+      <svg class="wide" viewBox="0 0 640 220" role="img" aria-label="ドラッグによる並べ替えとカテゴリ移動">
+        <rect class="box" x="60" y="10" width="280" height="200" rx="8"/>
+        <text x="74" y="34" class="t-s t-b">一般</text>
+        <rect class="sel" x="70" y="42" width="260" height="36" rx="6"/>
+        <rect class="hl" x="74" y="49" width="16" height="22" rx="3"/>
+        <text x="77" y="65" class="t-s" style="fill:#2563eb">⋮⋮</text>
+        <text x="96" y="65">買い物リスト</text>
+        <text x="77" y="103" class="t-s">⋮⋮</text>
+        <text x="96" y="103">会議メモ</text>
+
+        <rect class="hl" x="66" y="128" width="268" height="24" rx="4"/>
+        <text x="74" y="144" class="t-s t-b">仕事</text>
+        <text x="77" y="180" class="t-s">⋮⋮</text>
+        <text x="96" y="180">週報</text>
+
+        <path class="arrow dash" d="M74 60 C 22 60, 22 140, 62 140"/>
+
+        <g class="co" transform="translate(372,60)"><circle r="11"/><text>1</text></g>
+        <text x="390" y="57" class="t-b">つまみ ⋮⋮ をつかむ</text>
+        <text x="390" y="75" class="t-s" style="font-size:11px">そのまま上下に動かして離すと並べ替え</text>
+        <g class="co" transform="translate(372,140)"><circle r="11"/><text>2</text></g>
+        <text x="390" y="137" class="t-b">別カテゴリの見出しの上で離す</text>
+        <text x="390" y="155" class="t-s" style="font-size:11px">そのカテゴリの最後に移動します</text>
+      </svg>
+      </div>
+      <figcaption>図 7-1 ドラッグで並べ替え・カテゴリ移動</figcaption>
+    </figure>
+    <p>別のカテゴリのメモの上で離した場合は, そのカテゴリのその位置に入ります. 並び順は自動で保存されます.</p>
+    <a class="to-top" href="#top">▲ 目次へ戻る</a>
+  </section>
+
+  <!-- 8 -->
+  <section>
+    <h2 id="backup"><span class="chap">8</span>バックアップ (エクスポート / インポート)</h2>
+    <p>左上の <b>歯車ボタン</b> を押すとメニューが開きます.</p>
+    <figure>
+      <svg class="small" viewBox="0 0 300 160" role="img" aria-label="歯車メニュー">
+        <rect class="btn" x="20" y="14" width="34" height="28" rx="6"/>
+        <g transform="translate(37,28)">
+          <circle class="gear" r="7" stroke-width="3" stroke-dasharray="2.4 2"/>
+          <circle class="gear" r="2.5" stroke-width="1.5"/>
+        </g>
+        <rect class="box" x="20" y="48" width="180" height="100" rx="8" style="filter:drop-shadow(0 2px 4px rgba(0,0,0,.12))"/>
+        <text x="34" y="73">⤓  エクスポート</text>
+        <text x="34" y="101">⤒  インポート</text>
+        <line class="rule" x1="28" y1="114" x2="192" y2="114"/>
+        <text x="34" y="136">▤  マニュアル</text>
+        <text x="214" y="73" class="t-s">保存する</text>
+        <text x="214" y="101" class="t-s">読み込む</text>
+        <text x="214" y="136" class="t-s">この説明書</text>
+      </svg>
+      <figcaption>図 8-1 歯車メニュー (メニューの外をクリックするか Esc で閉じます)</figcaption>
+    </figure>
+
+    <h3>エクスポート (書き出し)</h3>
+    <p>すべてのメモを 1 つの JSON ファイル (<code>markdown-memo-日付.json</code>) に保存します.
+      パソコンではダウンロードフォルダに保存されます. スマートフォンでは共有メニューが開くので, 「ファイルに保存」や AirDrop などで保存先を選んでください.</p>
+
+    <h3>インポート (読み込み)</h3>
+    <p>エクスポートしたファイルを選ぶと, 一覧の上に確認欄が出ます. 読み込み方を 2 種類から選べます.</p>
+    <figure>
+      <div class="fig-scroll">
+      <svg class="wide" viewBox="0 0 720 280" role="img" aria-label="インポートの流れ">
+        <rect class="soft" x="220" y="10" width="180" height="34" rx="8"/>
+        <text x="310" y="32" class="t-mid t-b">ファイルを選ぶ</text>
+        <path class="arrow" d="M310 46 V70"/>
+
+        <rect class="box" x="170" y="74" width="280" height="68" rx="8"/>
+        <text x="184" y="96">3件のメモを読み込みます</text>
+        <rect class="btn" x="184" y="108" width="46" height="24" rx="5"/>
+        <text x="207" y="124" class="t-mid">追加</text>
+        <rect class="btn" x="236" y="108" width="68" height="24" rx="5"/>
+        <text x="270" y="124" class="t-mid">置き換え</text>
+        <rect class="btn" x="310" y="108" width="74" height="24" rx="5"/>
+        <text x="347" y="124" class="t-mid">キャンセル</text>
+
+        <path class="arrow" d="M207 134 C 207 170, 160 160, 160 182"/>
+        <rect class="box" x="20" y="186" width="290" height="82" rx="8" style="stroke:#2563eb"/>
+        <text x="34" y="210" class="t-b">追加: 今のメモに足す</text>
+        <text x="34" y="232" class="t-s" style="font-size:11px">今あるメモはそのまま残ります.</text>
+        <text x="34" y="252" class="t-s" style="font-size:11px">同じメモ (内容と作成日時が同じ) は飛ばします.</text>
+
+        <path class="arrow" d="M270 134 C 270 170, 520 150, 520 182"/>
+        <rect class="box" x="400" y="186" width="300" height="82" rx="8" style="stroke:#e7000b"/>
+        <text x="414" y="210" class="t-b t-red">置き換え: 全部入れ替える</text>
+        <text x="414" y="232" class="t-s" style="font-size:11px">「今ある○件を削除して置き換えますか？」</text>
+        <text x="414" y="252" class="t-s" style="font-size:11px">と確認され, 「はい」で今のメモがすべて消えます.</text>
+      </svg>
+      </div>
+      <figcaption>図 8-2 インポートの流れ</figcaption>
+    </figure>
+    <div class="note">
+      <strong>端末を移るときは</strong>
+      古い端末で「エクスポート」→ できたファイルを新しい端末へ送る → 新しい端末で「インポート」, の順で移せます.
+    </div>
+    <a class="to-top" href="#top">▲ 目次へ戻る</a>
+  </section>
+
+  <!-- 9 -->
+  <section>
+    <h2 id="storage"><span class="chap">9</span>データの保存場所と注意</h2>
+    <figure>
+      <div class="fig-scroll">
+      <svg class="wide" viewBox="0 0 720 220" role="img" aria-label="データの保存場所">
+        <rect class="box" x="20" y="16" width="330" height="190" rx="14"/>
+        <text x="36" y="40" class="t-s t-b">この端末</text>
+        <rect class="soft" x="40" y="52" width="290" height="140" rx="8"/>
+        <text x="54" y="74" class="t-s t-b">ブラウザ</text>
+        <!-- database cylinder -->
+        <path d="M135 104 v52 a50 12 0 0 0 100 0 v-52" fill="#fff" stroke="#2563eb"/>
+        <ellipse cx="185" cy="104" rx="50" ry="12" fill="#fff" stroke="#2563eb"/>
+        <text x="185" y="140" class="t-mid t-b">メモ</text>
+
+        <path class="arrow gray dash" d="M356 70 H494"/>
+        <text x="425" y="48" class="t-mid t-red" style="font-size:11px">送信されません</text>
+        <path d="M415 60 l20 20 M435 60 l-20 20" stroke="#e7000b" stroke-width="3"/>
+        <rect x="500" y="40" width="190" height="60" rx="30" fill="#fff" stroke="#aaa" stroke-dasharray="5 4"/>
+        <text x="595" y="75" class="t-mid t-s" style="font-size:12px">インターネット上のサーバー</text>
+
+        <path class="arrow" d="M356 156 H494"/>
+        <text x="425" y="146" class="t-mid" style="font-size:11px">エクスポート</text>
+        <rect class="box" x="500" y="128" width="190" height="56" rx="6"/>
+        <text x="595" y="152" class="t-mid t-b">JSON ファイル</text>
+        <text x="595" y="170" class="t-mid t-s">バックアップ</text>
+      </svg>
+      </div>
+      <figcaption>図 9-1 メモはこの端末のブラウザの中だけに保存されます</figcaption>
+    </figure>
+    <ul>
+      <li>メモはお使いのブラウザの中 (IndexedDB という保存領域) にだけ保存され, サーバーには送られません.</li>
+      <li>そのため, <b>別の端末や別のブラウザとは共有されません</b>. 移したいときは <a href="#backup">エクスポート / インポート</a> を使います.</li>
+      <li>一度開けば <b>オフラインでも使えます</b>. ブラウザのメニューから「ホーム画面に追加」(または「インストール」) すると, アプリのように起動できます.</li>
+    </ul>
+    <div class="note warn">
+      <strong>メモが消えてしまう場合があります</strong>
+      ブラウザの「閲覧データの削除」や「サイトデータの削除」を行うと, メモも消えます. プライベートブラウズ (シークレットモード) では, ウインドウを閉じると消えます.
+      大切なメモは定期的にエクスポートしておきましょう.
+    </div>
+    <a class="to-top" href="#top">▲ 目次へ戻る</a>
+  </section>
+
+  <footer>Markdown メモ 使い方マニュアル</footer>
+</main>
+</body>
+</html>
