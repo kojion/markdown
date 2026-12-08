@@ -4,6 +4,7 @@ import { extractTitle } from '@/lib/memo'
 import * as db from '@/lib/db'
 import { buildExportFile, saveFile } from '@/lib/backup'
 import { deleteUnusedImages, saveImages } from '@/lib/images'
+import { markDirty } from '@/lib/autoBackup'
 
 function cleanUpImages() {
   deleteUnusedImages().catch(() => {})
@@ -56,6 +57,7 @@ export function useMemos() {
   const createMemo = useCallback(async (content = '') => {
     try {
       const memo = await db.createMemo(content)
+      markDirty()
       setMemos(prev => [{ id: memo.id, title: extractTitle(content) || '無題', category: '一般', updated_at: memo.updated_at }, ...prev])
       setSelectedId(memo.id)
       setEditorContent(content)
@@ -69,6 +71,7 @@ export function useMemos() {
     setIsSaving(true)
     try {
       const updated = await db.updateMemo(selectedId, { content })
+      markDirty()
       setMemos(prev => prev.map(m =>
         m.id === selectedId
           ? { ...m, title: extractTitle(content), updated_at: updated.updated_at }
@@ -85,6 +88,7 @@ export function useMemos() {
   const deleteMemo = useCallback(async (id) => {
     try {
       await db.deleteMemo(id)
+      markDirty()
       cleanUpImages()
 
       const newMemos = await db.listMemos()
@@ -113,6 +117,7 @@ export function useMemos() {
     setMemos(newMemos)
     try {
       await db.reorderMemos(newMemos.map(m => m.id))
+      markDirty()
     } catch {
       toast.error('並べ替えの保存に失敗しました')
     }
@@ -122,6 +127,7 @@ export function useMemos() {
     setMemos(prev => prev.map(m => m.id === id ? { ...m, category } : m))
     try {
       await db.updateMemo(id, { category })
+      markDirty()
     } catch {
       toast.error('カテゴリの更新に失敗しました')
       await fetchMemos()
@@ -135,6 +141,7 @@ export function useMemos() {
         db.updateMemo(id, { category }),
         db.reorderMemos(newMemos.map(m => m.id)),
       ])
+      markDirty()
     } catch {
       toast.error('カテゴリの変更に失敗しました')
       await fetchMemos()
@@ -159,6 +166,7 @@ export function useMemos() {
   const importMemos = useCallback(async ({ memos: imported, images }, mode) => {
     try {
       const { added, skipped } = await db.importMemos(imported, images, mode)
+      markDirty()
       await fetchMemos()
       if (mode === 'replace') {
         // Clear the selection only after the list holds the new memos, so the auto-select

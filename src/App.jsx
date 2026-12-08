@@ -9,6 +9,7 @@ import { MemoList } from './components/MemoList'
 import { Preview } from './components/Preview'
 import { useMemos } from './hooks/useMemos'
 import { useIsMobile } from './hooks/useIsMobile'
+import { useAutoBackup } from './hooks/useAutoBackup'
 
 const LEFT_PANE_WIDTH = 250
 
@@ -17,6 +18,7 @@ function App() {
   const [isCreating, setIsCreating] = useState(false)
   const [mobileView, setMobileView] = useState('list')
   const isMobile = useIsMobile()
+  const autoBackup = useAutoBackup()
 
   const {
     memos,
@@ -137,6 +139,7 @@ function App() {
           onMoveMemoToCategory={moveMemoToCategory}
           onExport={exportMemos}
           onImport={handleImport}
+          autoBackup={autoBackup}
         />
       </div>
     )
@@ -155,6 +158,7 @@ function App() {
           onMoveMemoToCategory={moveMemoToCategory}
           onExport={exportMemos}
           onImport={handleImport}
+          autoBackup={autoBackup}
         />
       </div>
       <div className="flex-1 h-full overflow-hidden">
@@ -169,7 +173,6 @@ function App() {
                 onSave={handleSave}
                 onCancel={handleCancel}
                 onAddImages={addImages}
-            onAddImages={addImages}
               />
             </ResizablePanel>
             <ResizableHandle />

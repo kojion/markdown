@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { BookOpen, Download, Plus, Settings, Upload } from 'lucide-react'
+import { BookOpen, CirclePause, Download, FolderOpen, FolderSync, Plus, Save, Settings, Upload } from 'lucide-react'
 import { toast } from 'sonner'
 import {
   DndContext, closestCenter, PointerSensor, useSensor, useSensors, useDroppable,
@@ -26,6 +26,55 @@ function CategoryHeader({ category, count }) {
 
 // Shown after a backup file is chosen: asks whether to add its memos or replace every memo,
 // with a second confirmation before replacing.
+function formatBackupTime(iso) {
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return null
+  const pad = n => String(n).padStart(2, '0')
+  return `${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
+const MENU_ITEM = 'flex w-full items-center gap-2 rounded px-2 py-1.5 text-xs hover:bg-accent'
+
+// The automatic backup part of the settings menu; shown only where the browser supports it.
+function AutoBackupMenuItems({ autoBackup, onClose }) {
+  const { status, folderName, lastBackupAt } = autoBackup
+  const item = (Icon, label, action, className = '') => (
+    <button
+      type="button"
+      role="menuitem"
+      className={`${MENU_ITEM} ${className}`}
+      onClick={() => { onClose(); action() }}
+    >
+      <Icon className="h-4 w-4" />
+      {label}
+    </button>
+  )
+
+  if (status === 'off') {
+    return item(FolderSync, '自動バックアップを設定', autoBackup.chooseFolder)
+  }
+  if (status === 'needs-permission') {
+    return (
+      <>
+        {item(FolderSync, '自動バックアップを再開', autoBackup.resume, 'font-bold text-primary')}
+        {item(CirclePause, '自動バックアップを止める', autoBackup.disable)}
+      </>
+    )
+  }
+  const last = lastBackupAt && formatBackupTime(lastBackupAt)
+  return (
+    <>
+      <div className="px-2 py-1.5 text-[11px] leading-snug text-muted-foreground">
+        自動バックアップ: {folderName}
+        {last && <><br />最終 {last}</>}
+      </div>
+      {item(Save, '今すぐバックアップ', autoBackup.backupNow)}
+      {item(FolderOpen, '保存先を変更', autoBackup.chooseFolder)}
+      {item(CirclePause, '自動バックアップを止める', autoBackup.disable)}
+    </>
+  )
+}
+
 function ImportConfirmBar({ importCount, imageCount, existingCount, isImporting, onImport, onCancel }) {
   const [confirmingReplace, setConfirmingReplace] = useState(false)
 
@@ -67,7 +116,7 @@ function ImportConfirmBar({ importCount, imageCount, existingCount, isImporting,
   )
 }
 
-export function MemoList({ memos, selectedId, onSelect, onCreate, onReorder, onUpdateCategory, onMoveMemoToCategory, onExport, onImport }) {
+export function MemoList({ memos, selectedId, onSelect, onCreate, onReorder, onUpdateCategory, onMoveMemoToCategory, onExport, onImport, autoBackup }) {
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }))
   const fileInputRef = useRef(null)
   const [pendingImport, setPendingImport] = useState(null)
@@ -188,6 +237,7 @@ export function MemoList({ memos, selectedId, onSelect, onCreate, onReorder, onU
           <Button
             variant="ghost"
             size="sm"
+            className="relative"
             title="設定"
             aria-label="設定"
             aria-haspopup="menu"
@@ -195,11 +245,14 @@ export function MemoList({ memos, selectedId, onSelect, onCreate, onReorder, onU
             onClick={() => setShowMenu(v => !v)}
           >
             <Settings className="h-4 w-4" />
+            {autoBackup?.status === 'needs-permission' && (
+              <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-destructive" aria-hidden="true" />
+            )}
           </Button>
           {showMenu && (
             <div
               role="menu"
-              className="absolute left-0 top-full mt-1 z-50 min-w-[160px] rounded-md border bg-popover p-1 shadow-md"
+              className="absolute left-0 top-full mt-1 z-50 min-w-[200px] rounded-md border bg-popover p-1 shadow-md"
             >
               <button
                 type="button"
@@ -220,6 +273,12 @@ export function MemoList({ memos, selectedId, onSelect, onCreate, onReorder, onU
                 <Upload className="h-4 w-4" />
                 インポート
               </button>
+              {autoBackup?.supported && (
+                <>
+                  <div role="separator" className="my-1 h-px bg-border" />
+                  <AutoBackupMenuItems autoBackup={autoBackup} onClose={() => setShowMenu(false)} />
+                </>
+              )}
               <div role="separator" className="my-1 h-px bg-border" />
               <button
                 type="button"

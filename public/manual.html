@@ -42,6 +42,7 @@
   }
   h2 .chap { color: var(--accent); margin-right: .4em; }
   h3 { font-size: 1.05rem; margin: 28px 0 8px; }
+  h4 { font-size: .95rem; margin: 20px 0 6px; }
   p { margin: 8px 0; }
   a { color: var(--accent); }
   code, pre { font-family: "BIZ UDGothic", monospace; font-size: .9em; }
@@ -189,7 +190,7 @@
       <li><a href="#image">画像を入れる</a></li>
       <li><a href="#category">カテゴリで分ける</a></li>
       <li><a href="#reorder">並べ替え・カテゴリの移動</a></li>
-      <li><a href="#backup">バックアップ (エクスポート / インポート)</a></li>
+      <li><a href="#backup">バックアップ (エクスポート / インポート / 自動バックアップ)</a></li>
       <li><a href="#storage">データの保存場所と注意</a></li>
     </ol>
   </nav>
@@ -746,25 +747,28 @@
 
   <!-- 9 -->
   <section>
-    <h2 id="backup"><span class="chap">9</span>バックアップ (エクスポート / インポート)</h2>
+    <h2 id="backup"><span class="chap">9</span>バックアップ (エクスポート / インポート / 自動バックアップ)</h2>
     <p>左上の <b>歯車ボタン</b> を押すとメニューが開きます。</p>
     <figure>
-      <svg class="small" viewBox="0 0 300 160" role="img" aria-label="歯車メニュー">
+      <svg class="small" viewBox="0 0 320 200" role="img" aria-label="歯車メニュー">
         <rect class="btn" x="20" y="14" width="34" height="28" rx="6"/>
         <g transform="translate(37,28)">
           <circle class="gear" r="7" stroke-width="3" stroke-dasharray="2.4 2"/>
           <circle class="gear" r="2.5" stroke-width="1.5"/>
         </g>
-        <rect class="box" x="20" y="48" width="180" height="100" rx="8" style="filter:drop-shadow(0 2px 4px rgba(0,0,0,.12))"/>
+        <rect class="box" x="20" y="48" width="190" height="138" rx="8" style="filter:drop-shadow(0 2px 4px rgba(0,0,0,.12))"/>
         <text x="34" y="73">⤓  エクスポート</text>
         <text x="34" y="101">⤒  インポート</text>
-        <line class="rule" x1="28" y1="114" x2="192" y2="114"/>
-        <text x="34" y="136">▤  マニュアル</text>
-        <text x="214" y="73" class="t-s">保存する</text>
-        <text x="214" y="101" class="t-s">読み込む</text>
-        <text x="214" y="136" class="t-s">この説明書</text>
+        <line class="rule" x1="28" y1="114" x2="202" y2="114"/>
+        <text x="34" y="136">⟳  自動バックアップを設定</text>
+        <line class="rule" x1="28" y1="149" x2="202" y2="149"/>
+        <text x="34" y="171">▤  マニュアル</text>
+        <text x="222" y="73" class="t-s">保存する</text>
+        <text x="222" y="101" class="t-s">読み込む</text>
+        <text x="222" y="136" class="t-s">自動で保存する</text>
+        <text x="222" y="171" class="t-s">この説明書</text>
       </svg>
-      <figcaption>図 9-1 歯車メニュー (メニューの外をクリックするか Esc で閉じます)</figcaption>
+      <figcaption>図 9-1 歯車メニュー (メニューの外をクリックするか Esc で閉じます。「自動バックアップ」は対応するブラウザだけに出ます)</figcaption>
     </figure>
 
     <h3>エクスポート (書き出し)</h3>
@@ -806,6 +810,43 @@
     <div class="note">
       <strong>端末を移るときは</strong>
       古い端末で「エクスポート」→ できたファイルを新しい端末へ送る → 新しい端末で「インポート」、の順で移せます。</div>
+
+    <h3 id="auto-backup">自動バックアップ (Chrome / Edge のパソコン版)</h3>
+    <p>パソコンの Chrome または Edge では、選んだフォルダに、エクスポートと同じ ZIP ファイルを自動で保存できます。うっかりブラウザのデータを消してしまったときの備えになります。Safari、Firefox、スマートフォンでは使えないので、メニューにも表示されません。</p>
+    <ol>
+      <li>歯車メニューの「<b>自動バックアップを設定</b>」を押します。</li>
+      <li>保存先のフォルダを選びます (例えば「書類」の中に作った「メモのバックアップ」フォルダなど)。ホームフォルダやシステムのフォルダなど、ブラウザが選ばせてくれないフォルダもあります。そのときは、中に新しいフォルダを作って選んでください。</li>
+      <li>「変更を許可しますか」と聞かれたら「<b>変更を許可</b>」を押します。すぐに 1 回目のバックアップが保存されます。</li>
+    </ol>
+    <p>そのあとは、メモの保存、削除、並べ替え、カテゴリの変更、インポートをすると、変更が止まってから約 1 分後に自動で保存されます。アプリを閉じたり別のタブに切り替えたりしたときも、まだ保存していない変更があれば、その時点で保存します。</p>
+    <figure>
+      <svg class="small" viewBox="0 0 320 150" role="img" aria-label="自動バックアップを設定したあとのメニュー">
+        <rect class="box" x="20" y="10" width="200" height="128" rx="8" style="filter:drop-shadow(0 2px 4px rgba(0,0,0,.12))"/>
+        <text x="34" y="32" class="t-s">自動バックアップ: メモのバックアップ</text>
+        <text x="34" y="48" class="t-s">最終 12/9 14:05</text>
+        <text x="34" y="74">▣  今すぐバックアップ</text>
+        <text x="34" y="100">▭  保存先を変更</text>
+        <text x="34" y="126">Ⅱ  自動バックアップを止める</text>
+      </svg>
+      <figcaption>図 9-3 設定したあとのメニュー (保存先のフォルダ名と最後に保存した日時が出ます)</figcaption>
+    </figure>
+
+    <h4>保存されるファイル</h4>
+    <ul>
+      <li>ファイル名はエクスポートと同じ <code>markdown-memo-日付.zip</code> です。1 日 1 ファイルで、同じ日のうちは新しい内容で上書きします。</li>
+      <li>フォルダには <b>新しいものから 7 ファイル</b> を残し、それより古い <code>markdown-memo-日付.zip</code> は自動で削除します。同じフォルダに手動でエクスポートしたファイルも、この 7 ファイルに数えます。名前の違うファイルには触れません。</li>
+      <li>メモが 1 件もないときは保存しません。</li>
+    </ul>
+
+    <h4>次にアプリを開いたとき</h4>
+    <p>ブラウザを閉じると、フォルダへの書き込みの許可がいったん解除されることがあります。そのときは歯車ボタンに赤い印が付くので、メニューの「<b>自動バックアップを再開</b>」を押してください。確認画面で「<b>毎回のアクセスで許可</b>」を選ぶと、次からは確認なしで自動バックアップが動きます。</p>
+
+    <h4>バックアップから元に戻すには</h4>
+    <p>歯車メニューの「インポート」で、保存先のフォルダにある <code>markdown-memo-日付.zip</code> を選びます。あとは通常の <a href="#backup">インポート</a> と同じです。前の日の状態に戻したいときは、その日付のファイルを選んでください。</p>
+
+    <div class="note warn">
+      <strong>アプリを閉じている間は動きません</strong>
+      自動バックアップは、アプリ (またはこのページ) を開いている間だけ動きます。保存先のフォルダを移動したり削除したりした場合は、もう一度「自動バックアップを設定」からフォルダを選び直してください。止めたいときは「自動バックアップを止める」を押します。それまでに保存したファイルは消えません。</div>
     <a class="to-top" href="#top">▲ 目次へ戻る</a>
   </section>
 
@@ -847,7 +888,7 @@
     </ul>
     <div class="note warn">
       <strong>メモが消えてしまう場合があります</strong>
-      ブラウザの「閲覧データの削除」や「サイトデータの削除」を行うと、メモも画像も消えます。プライベートブラウズ (シークレットモード) では、ウインドウを閉じると消えます。大切なメモは定期的にエクスポートしておきましょう。</div>
+      ブラウザの「閲覧データの削除」や「サイトデータの削除」を行うと、メモも画像も消えます。プライベートブラウズ (シークレットモード) では、ウインドウを閉じると消えます。大切なメモは定期的にエクスポートしておきましょう。パソコンの Chrome または Edge なら、<a href="#auto-backup">自動バックアップ</a> を設定しておくと安心です。</div>
     <a class="to-top" href="#top">▲ 目次へ戻る</a>
   </section>
 
