@@ -224,14 +224,25 @@
 }
 #memo-root .prose :where(h1, h2, h3, h4, h5, h6) {
   color: var(--foreground);
-  font-weight: 600;
-  line-height: 1.25;
+  font-weight: 700;
+  line-height: 1.35;
   scroll-margin-top: 1rem;
 }
-#memo-root .prose :where(h1) { font-size: 1.875em; margin-top: 0; margin-bottom: 0.8888889em; font-weight: 800; }
-#memo-root .prose :where(h2) { font-size: 1.5em; margin-top: 2em; margin-bottom: 1em; }
-#memo-root .prose :where(h3) { font-size: 1.25em; margin-top: 1.6em; margin-bottom: 0.6em; }
-#memo-root .prose :where(h4) { font-size: 1em; margin-top: 1.5em; margin-bottom: 0.5em; }
+#memo-root .prose :where(h1) {
+  font-size: 1.75em; margin-top: 0; margin-bottom: 1em;
+  padding-bottom: 0.3em; border-bottom: 2px solid var(--foreground);
+}
+#memo-root .prose :where(h2) {
+  font-size: 1.45em; margin-top: 2em; margin-bottom: 0.8em;
+  padding-bottom: 0.25em; border-bottom: 1px solid var(--border);
+}
+#memo-root .prose :where(h3) {
+  font-size: 1.25em; margin-top: 1.8em; margin-bottom: 0.6em;
+  padding-left: 0.6em; border-left: 4px solid var(--foreground);
+}
+#memo-root .prose :where(h4) { font-size: 1.1em; margin-top: 1.6em; margin-bottom: 0.5em; }
+#memo-root .prose :where(h5) { font-size: 1em; margin-top: 1.5em; margin-bottom: 0.5em; }
+#memo-root .prose :where(h6) { font-size: 1em; margin-top: 1.5em; margin-bottom: 0.5em; color: var(--muted-foreground); }
 #memo-root .prose :where(a) {
   color: var(--primary);
   text-decoration: underline;
@@ -316,7 +327,6 @@
   line-height: 1.7142857;
 }
 #memo-root .prose-sm :where(p) { margin-top: 1.1428571em; margin-bottom: 1.1428571em; }
-#memo-root .prose-sm :where(h2) { font-size: 1.4285714em; }
 #memo-root .prose-sm :where(pre) { font-size: 0.8571429em; }
 #memo-root .prose-sm :where(ul, ol) { padding-inline-start: 1.5714286em; }
 #memo-root .prose-sm :where(li) { margin-top: 0.2857143em; margin-bottom: 0.2857143em; }
