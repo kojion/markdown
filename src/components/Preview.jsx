@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { ArrowLeft, ImageOff, Pencil, Trash2 } from 'lucide-react'
@@ -148,6 +148,39 @@ function MemoImage({ src, alt, node, ...props }) {
 
 const markdownComponents = { img: MemoImage }
 
+// How far below the top of the scrolling pane a heading may sit and still count as the one being read.
+const ACTIVE_OFFSET = 24
+
+// The headings of the shown memo, listed at the right; clicking one scrolls to it.
+function TableOfContents({ headings, activeIndex }) {
+  const minLevel = Math.min(...headings.map(h => h.level))
+  return (
+    <nav aria-label="目次" className="w-84 shrink-0 overflow-auto border-l px-2 pb-4 pt-12">
+      <p className="px-2 pb-2 text-xs font-semibold text-muted-foreground">目次</p>
+      <ul className="space-y-0.5">
+        {headings.map((h, i) => (
+          <li key={i}>
+            <button
+              type="button"
+              className={cn(
+                'block w-full cursor-pointer rounded border-l-2 border-transparent py-1 pr-2 text-left text-sm break-words hover:bg-muted',
+                h.level - minLevel === 0 && 'font-semibold',
+                i === activeIndex
+                  ? 'border-primary font-medium text-primary'
+                  : 'text-muted-foreground hover:text-foreground',
+              )}
+              style={{ paddingLeft: `${0.5 + (h.level - minLevel) * 0.75}rem` }}
+              onClick={() => h.el.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+            >
+              {h.text}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
 // onChangeContent is given only to the preview beside the editor, where images can be resized.
 export function Preview({ content, selectedId, onEdit, onDelete, onBack, onChangeContent }) {
   const [confirmingDelete, setConfirmingDelete] = useState(false)
@@ -174,6 +207,53 @@ export function Preview({ content, selectedId, onEdit, onDelete, onBack, onChang
     }
   }, [openImageAt])
   const isViewMode = onEdit !== undefined
+  // The table of contents is shown only when viewing a memo on a wide screen.
+  const showToc = isViewMode && !onBack && selectedId !== null
+
+  const scrollRef = useRef(null)
+  const proseRef = useRef(null)
+  const [headings, setHeadings] = useState([])
+  const [activeIndex, setActiveIndex] = useState(0)
+
+  useLayoutEffect(() => {
+    if (!showToc || !proseRef.current) {
+      setHeadings([])
+      return
+    }
+    const found = [...proseRef.current.querySelectorAll('h1, h2, h3, h4, h5, h6')]
+      .map(el => ({ el, level: Number(el.tagName[1]), text: el.textContent.trim() }))
+      .filter(h => h.text)
+    setHeadings(found)
+  }, [showToc, content])
+
+  // Another memo starts at its top.
+  useLayoutEffect(() => {
+    if (scrollRef.current) scrollRef.current.scrollTop = 0
+  }, [selectedId])
+
+  useEffect(() => {
+    const pane = scrollRef.current
+    if (!pane || headings.length === 0) return
+    let frame = null
+    const update = () => {
+      frame = null
+      const top = pane.getBoundingClientRect().top + ACTIVE_OFFSET
+      let index = 0
+      headings.forEach((h, i) => { if (h.el.getBoundingClientRect().top <= top) index = i })
+      // At the very bottom, the last heading may never reach the top: count it as being read.
+      if (pane.scrollTop > 0 && pane.scrollTop + pane.clientHeight >= pane.scrollHeight - 1) {
+        index = headings.length - 1
+      }
+      setActiveIndex(index)
+    }
+    const onScroll = () => { if (frame === null) frame = requestAnimationFrame(update) }
+    update()
+    pane.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      pane.removeEventListener('scroll', onScroll)
+      if (frame !== null) cancelAnimationFrame(frame)
+    }
+  }, [headings])
 
   const handleDeleteClick = () => setConfirmingDelete(true)
   const handleDeleteConfirm = () => { setConfirmingDelete(false); onDelete(selectedId) }
@@ -225,19 +305,24 @@ export function Preview({ content, selectedId, onEdit, onDelete, onBack, onChang
           </div>
         )
       )}
-      <div className="flex-1 overflow-auto p-4">
-        {isViewMode && selectedId === null ? (
-          <p className="text-center text-sm text-muted-foreground py-8">
-            メモを選択するか「+」で作成してください
-          </p>
-        ) : (
-          <div className="prose prose-sm max-w-none">
-            <ImageEditContext.Provider value={imageEdit}>
-              <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
-                {content}
-              </ReactMarkdown>
-            </ImageEditContext.Provider>
-          </div>
+      <div className="flex min-h-0 flex-1">
+        <div ref={scrollRef} className="min-w-0 flex-1 overflow-auto p-4">
+          {isViewMode && selectedId === null ? (
+            <p className="text-center text-sm text-muted-foreground py-8">
+              メモを選択するか「+」で作成してください
+            </p>
+          ) : (
+            <div ref={proseRef} className="prose prose-sm max-w-none">
+              <ImageEditContext.Provider value={imageEdit}>
+                <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
+                  {content}
+                </ReactMarkdown>
+              </ImageEditContext.Provider>
+            </div>
+          )}
+        </div>
+        {showToc && headings.length > 0 && (
+          <TableOfContents headings={headings} activeIndex={activeIndex} />
         )}
       </div>
     </div>

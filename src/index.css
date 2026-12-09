@@ -226,6 +226,7 @@
   color: var(--foreground);
   font-weight: 600;
   line-height: 1.25;
+  scroll-margin-top: 1rem;
 }
 #memo-root .prose :where(h1) { font-size: 1.875em; margin-top: 0; margin-bottom: 0.8888889em; font-weight: 800; }
 #memo-root .prose :where(h2) { font-size: 1.5em; margin-top: 2em; margin-bottom: 1em; }
