@@ -10,7 +10,12 @@ export function MemoListItem({ memo, isSelected, onSelect, onUpdateCategory, all
   const catInputRef = useRef(memo.category || '一般')
   const popoverRef = useRef(null)
   const inputRef = useRef(null)
+  const itemRef = useRef(null)
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: memo.id })
+  const setRefs = (node) => {
+    setNodeRef(node)
+    itemRef.current = node
+  }
   const date = new Date(memo.updated_at).toLocaleDateString('ja-JP', { year: 'numeric', month: 'short', day: 'numeric' })
 
   const handleSave = (valueOverride) => {
@@ -27,6 +32,11 @@ export function MemoListItem({ memo, isSelected, onSelect, onUpdateCategory, all
   }
 
   useEffect(() => { catInputRef.current = catInput }, [catInput])
+
+  // Brings a memo selected off screen, such as the one restored at launch, into view.
+  useEffect(() => {
+    if (isSelected) itemRef.current?.scrollIntoView({ block: 'nearest' })
+  }, [isSelected])
 
   useEffect(() => {
     if (!showPopover) setCatInput(memo.category || '一般')
@@ -49,7 +59,7 @@ export function MemoListItem({ memo, isSelected, onSelect, onUpdateCategory, all
 
   return (
     <div
-      ref={setNodeRef}
+      ref={setRefs}
       style={{ transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.4 : 1 }}
       className={`relative flex items-center px-2 py-2 cursor-pointer rounded-md hover:bg-accent ${isSelected ? 'bg-accent' : ''}`}
       onClick={() => onSelect(memo.id)}

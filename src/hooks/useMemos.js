@@ -10,6 +10,26 @@ function cleanUpImages() {
   deleteUnusedImages().catch(() => {})
 }
 
+// The memo selected last, so the next launch opens it again.
+const SELECTED_KEY = 'markdown-memo:selected-id'
+
+function loadSelectedId() {
+  try {
+    const value = localStorage.getItem(SELECTED_KEY)
+    return value === null ? null : Number(value)
+  } catch {
+    return null
+  }
+}
+
+function saveSelectedId(id) {
+  try {
+    localStorage.setItem(SELECTED_KEY, String(id))
+  } catch {
+    // Without localStorage the app simply opens the first memo next time.
+  }
+}
+
 export function useMemos() {
   const [memos, setMemos] = useState([])
   const [selectedId, setSelectedId] = useState(null)
@@ -37,8 +57,19 @@ export function useMemos() {
     }
   }, [])
 
+  // A null selection is not stored: it is also the state before the list has loaded, and
+  // clearing the key then would lose the memo to restore.
+  useEffect(() => {
+    if (selectedId !== null) saveSelectedId(selectedId)
+  }, [selectedId])
+
   useEffect(() => {
     if (memos.length === 0 || selectedId !== null) return
+    const storedId = loadSelectedId()
+    if (storedId !== null && memos.some(m => m.id === storedId)) {
+      selectMemo(storedId)
+      return
+    }
     const grouped = {}
     memos.forEach(m => {
       const cat = m.category || '一般'
