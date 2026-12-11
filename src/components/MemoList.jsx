@@ -8,6 +8,7 @@ import { SortableContext, verticalListSortingStrategy, arrayMove } from '@dnd-ki
 import { Button } from '@/components/ui/button'
 import { MemoListItem } from './MemoListItem'
 import { parseImportFile } from '@/lib/backup'
+import { openManual } from '@/lib/manual'
 
 function CategoryHeader({ category, count }) {
   const { setNodeRef, isOver } = useDroppable({ id: `cat:${category}` })
@@ -286,8 +287,7 @@ export function MemoList({ memos, selectedId, onSelect, onCreate, onReorder, onU
                 className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-xs hover:bg-accent"
                 onClick={() => {
                   setShowMenu(false)
-                  // Named so a second click brings the same window back instead of opening another.
-                  window.open(`${import.meta.env.BASE_URL}manual.html`, 'memo-manual', 'width=960,height=800')
+                  openManual()
                 }}
               >
                 <BookOpen className="h-4 w-4" />
