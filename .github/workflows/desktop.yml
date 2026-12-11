@@ -2,9 +2,8 @@ name: Build desktop installers
 
 # Builds the Tauri app for macOS and Windows and attaches the installers to a draft release
 # named after the version in package.json. Publish the draft by hand once it looks right.
+# Run by hand only: publishing the draft creates the tag, which must not start another build.
 on:
-  push:
-    tags: ['v*']
   workflow_dispatch:
 
 permissions:
