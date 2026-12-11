@@ -37,5 +37,5 @@
     "vite": "~5.4.1",
     "vite-plugin-pwa": "^2.0.0"
   },
-  "version": "0.1.0"
+  "version": "0.1.1"
 }
